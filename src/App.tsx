@@ -51,6 +51,17 @@ function TitleSync() {
   return null;
 }
 
+/** Keeps the live chat bubble off the admin page as you move around the site. */
+function ChatVisibility() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const api = window.Tawk_API;
+    if (pathname === ADMIN_PATH) api?.hideWidget?.();
+    else api?.showWidget?.();
+  }, [pathname]);
+  return null;
+}
+
 function FaviconSync() {
   useEffect(() => {
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
@@ -89,6 +100,7 @@ export function App() {
       <TitleSync />
       <FaviconSync />
       <PreloadPages />
+      <ChatVisibility />
       <Suspense fallback={<Fallback />}>
         <Routes>
           <Route element={<Layout />}>

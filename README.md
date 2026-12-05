@@ -50,7 +50,7 @@ Changing `SESSION_SECRET` signs everyone out.
 2. Create a database: Vercel → **Storage** → **Neon (Postgres)** → connect it to the
    project. This adds `DATABASE_URL` automatically. Any other PostgreSQL works too.
 3. Add the environment variables `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`,
-   `VITE_WEB3FORMS_KEY`, `VITE_GOOGLE_MAPS_KEY`, `VITE_SMARTSUPP_KEY` and `VITE_ADMIN_PATH`
+   `VITE_WEB3FORMS_KEY`, `VITE_GOOGLE_MAPS_KEY` and `VITE_ADMIN_PATH`
    (see `.env.example`). No keys are stored in the repository.
 4. Deploy, then add the domain `prestigecargologistics.com` under **Settings → Domains**.
 
@@ -114,3 +114,4 @@ Old tracking IDs keep working, as do the map positions, invoices and payments.
 - `src/lib/db.ts`: frontend calls to the API
 - `src/lib/email.ts`: shipment and contact-form emails (Web3Forms)
 - `src/data/content.ts`: services, testimonials and other site copy
+- `index.html`: Tawk.to live chat snippet
