@@ -1,6 +1,6 @@
-# Prime Logistics Cargo
+# Prestige Cargo Logistics
 
-Website and shipment-tracking system for **[primelogisticscargo.com](https://primelogisticscargo.com)**.
+Website and shipment-tracking system for **[prestigecargologistics.com](https://prestigecargologistics.com)**.
 
 - **Frontend:** React 19, TypeScript, Tailwind CSS v4 (Vite)
 - **Backend:** Node.js + Express API in `server/`, deployed as a Vercel serverless function (`api/index.js`)
@@ -45,10 +45,10 @@ Vercel, then redeploy. Changing `SESSION_SECRET` signs everyone out.
 3. Add the environment variables `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`,
    `VITE_WEB3FORMS_KEY`, `VITE_GOOGLE_MAPS_KEY`, `VITE_SMARTSUPP_KEY` and `VITE_ADMIN_PATH`
    (see `.env.example`). No keys are stored in the repository.
-4. Deploy, then add the domain `primelogisticscargo.com` under **Settings → Domains**.
+4. Deploy, then add the domain `prestigecargologistics.com` under **Settings → Domains**.
 
 Tables are created automatically on the first request. Check the API with
-`https://primelogisticscargo.com/api/health`.
+`https://prestigecargologistics.com/api/health`.
 
 ## Moving old shipments
 

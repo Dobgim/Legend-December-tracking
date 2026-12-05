@@ -3,8 +3,8 @@
 // stored in the Git repository. Database and admin credentials live only on
 // the Node.js server and never reach the browser.
 
-export const BRAND = 'Prime Logistics Cargo';
-export const BRAND_UPPER = 'PRIME LOGISTICS CARGO';
+export const BRAND = 'Prestige Cargo Logistics';
+export const BRAND_UPPER = 'PRESTIGE CARGO LOGISTICS';
 
 export const WEB3FORMS_ACCESS_KEY: string = import.meta.env.VITE_WEB3FORMS_KEY ?? '';
 export const GOOGLE_MAPS_KEY: string = import.meta.env.VITE_GOOGLE_MAPS_KEY ?? '';
@@ -12,8 +12,8 @@ export const GOOGLE_MAPS_KEY: string = import.meta.env.VITE_GOOGLE_MAPS_KEY ?? '
 // Inbox that receives shipment notifications and contact-form messages.
 // It must be the email address your Web3Forms access key is registered to.
 export const ADMIN_EMAIL = 'primecargoflow22@gmail.com';
-export const SITE_DOMAIN = 'https://primelogisticscargo.com';
-// Private admin URL. Set VITE_ADMIN_PATH (e.g. /plc-operations-xxxx); the login,
+export const SITE_DOMAIN = 'https://prestigecargologistics.com';
+// Private admin URL. Set VITE_ADMIN_PATH (e.g. /pcl-operations-xxxx); the login,
 // not the path, is what protects the admin area.
 const adminPath: string = import.meta.env.VITE_ADMIN_PATH || '/admin';
 export const ADMIN_PATH = adminPath.startsWith('/') ? adminPath : `/${adminPath}`;

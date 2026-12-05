@@ -151,9 +151,9 @@ export const STATS = [
 ];
 
 export const TESTIMONIALS = [
-  { name: 'James Whitmore', loc: 'New York, USA', stars: 5, text: 'Prime Logistics Cargo handled our fragile artwork shipment across continents flawlessly. Real-time updates and white-glove service. Truly impressive!' },
-  { name: 'Sophie Laurent', loc: 'Paris, France', stars: 5, text: "My dog arrived safe and sound in London. The vet coordination and care shown by Prime Logistics Cargo's pet team was outstanding. Highly recommend!" },
-  { name: 'Ahmed Al-Rashidi', loc: 'Dubai, UAE', stars: 5, text: 'We use Prime Logistics Cargo for all our e-commerce fulfillment. Their 3PL service has cut our shipping costs by 30% while improving delivery times.' },
+  { name: 'James Whitmore', loc: 'New York, USA', stars: 5, text: 'Prestige Cargo Logistics handled our fragile artwork shipment across continents flawlessly. Real-time updates and white-glove service. Truly impressive!' },
+  { name: 'Sophie Laurent', loc: 'Paris, France', stars: 5, text: "My dog arrived safe and sound in London. The vet coordination and care shown by Prestige Cargo Logistics' pet team was outstanding. Highly recommend!" },
+  { name: 'Ahmed Al-Rashidi', loc: 'Dubai, UAE', stars: 5, text: 'We use Prestige Cargo Logistics for all our e-commerce fulfillment. Their 3PL service has cut our shipping costs by 30% while improving delivery times.' },
   { name: 'Priya Mehta', loc: 'Mumbai, India', stars: 5, text: 'The customs clearance team is exceptionally knowledgeable. Zero delays on our pharmaceutical imports — critical for our operations.' },
   { name: 'Michael Chen', loc: 'Shanghai, China', stars: 4, text: 'Excellent sea freight rates and reliable scheduling. Our container shipments from China arrive consistently on time every month.' },
   { name: 'Kariuki Nganga', loc: 'Nairobi, Kenya', stars: 5, text: 'Fast, professional and transparent. The live tracking feature gives our clients confidence and our team peace of mind during transit.' },

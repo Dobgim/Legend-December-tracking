@@ -90,7 +90,7 @@ export function HolidayWelcome() {
               <div className="absolute bottom-4 left-5 flex items-center gap-2.5">
                 <img src="/logo.png" alt="" aria-hidden className="h-10 w-10 rounded-xl bg-white" />
                 <div>
-                  <p className="font-display text-sm font-bold leading-tight text-white">PRIME LOGISTICS CARGO</p>
+                  <p className="font-display text-sm font-bold leading-tight text-white">PRESTIGE CARGO LOGISTICS</p>
                   <p className="text-[10px] uppercase tracking-[0.25em] text-signal-400">Season's greetings</p>
                 </div>
               </div>
@@ -121,7 +121,7 @@ export function HolidayWelcome() {
                 Home for Christmas, <span className="text-signal-500">safe, fast and tracked.</span>
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-ink-500 sm:text-base">
-                December is our busiest month. Ship with Prime Logistics Cargo and follow every gift live on the map, from pickup to the doorstep, so it arrives before the big day.
+                December is our busiest month. Ship with Prestige Cargo Logistics and follow every gift live on the map, from pickup to the doorstep, so it arrives before the big day.
               </p>
 
               <form onSubmit={track} className="mt-5 flex gap-2 rounded-2xl bg-sand-50 p-2 ring-1 ring-sand-200 focus-within:ring-2 focus-within:ring-signal-500">

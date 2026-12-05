@@ -77,7 +77,7 @@ export default function Services() {
       <section className="relative isolate overflow-hidden bg-ink-950 py-24 sm:py-32">
         <img src="/images/port-aerial.jpg" alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover opacity-15" />
         <div className="container-x">
-          <SectionHeading dark eyebrow="Our process" title="How it works" text="Simple, transparent, and fast. Shipping with Prime Logistics Cargo is a seamless 4-step process." />
+          <SectionHeading dark eyebrow="Our process" title="How it works" text="Simple, transparent, and fast. Shipping with Prestige Cargo Logistics is a seamless 4-step process." />
           <Stagger className="relative mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             <div className="absolute left-0 right-0 top-8 hidden h-px bg-linear-to-r from-transparent via-signal-500/50 to-transparent lg:block" />
             {PROCESS.map((p, n) => (

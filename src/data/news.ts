@@ -57,12 +57,12 @@ export const NEWS: NewsArticle[] = [
     title: 'Our new website is live, with real-time package tracking on the map',
     date: '2026-12-04',
     category: 'Company News',
-    excerpt: 'We have rebuilt primelogisticscargo.com from the ground up: a faster site, a cleaner design and live tracking that follows your package across the map.',
+    excerpt: 'We have rebuilt prestigecargologistics.com from the ground up: a faster site, a cleaner design and live tracking that follows your package across the map.',
     image: '/images/earth-network.jpg',
     imageAlt: 'City lights seen from orbit at night',
     readMinutes: 2,
     body: [
-      { p: 'Today we launched a completely rebuilt Prime Logistics Cargo website. It is faster on phones and slow connections, easier to read, and designed around the thing our customers use most: tracking.' },
+      { p: 'Today we launched a completely rebuilt Prestige Cargo Logistics website. It is faster on phones and slow connections, easier to read, and designed around the thing our customers use most: tracking.' },
       { h: 'What is new' },
       {
         list: [

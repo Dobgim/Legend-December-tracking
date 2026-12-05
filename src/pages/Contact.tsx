@@ -138,7 +138,7 @@ export default function Contact() {
           <Reveal>
             <div className="relative h-[420px] overflow-hidden rounded-[2rem] ring-1 ring-sand-200">
               <iframe
-                title="Prime Logistics Cargo headquarters location"
+                title="Prestige Cargo Logistics headquarters location"
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3023.0731395507985!2d-74.00020568459267!3d40.74844797932805!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c259a3f71c5cf1%3A0x2a78e5535c590aee!2sNew%20York%2C%20NY%2010001!5e0!3m2!1sen!2sus!4v1700000000000"
                 className="h-full w-full border-0 grayscale-[40%]"
                 loading="lazy"
@@ -149,7 +149,7 @@ export default function Contact() {
                   <MapPin className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block font-semibold">Prime Logistics Cargo HQ</span>
+                  <span className="block font-semibold">Prestige Cargo Logistics HQ</span>
                   <span className="text-sm text-ink-300">{CONTACT.addressShort}</span>
                 </span>
               </div>

@@ -37,7 +37,7 @@ async function send(toEmail: string, toName: string, subject: string, html: stri
         name: toName,
         subject,
         message: html,
-        from_name: 'Prime Logistics Cargo',
+        from_name: 'Prestige Cargo Logistics',
         replyto: ADMIN_EMAIL,
       }),
     });
@@ -66,7 +66,7 @@ function shell(kicker: string, inner: string, cta: string, url: string) {
   return `<div style="font-family:'Helvetica Neue',Arial,sans-serif;max-width:600px;margin:0 auto;background:#faf8f4;border-radius:18px;overflow:hidden;border:1px solid #e7e0d2;">
   <div style="background:#070b14;padding:34px 40px;">
     <div style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#ff8a3d;font-weight:700;margin-bottom:6px;">${kicker}</div>
-    <div style="font-size:24px;font-weight:800;color:#ffffff;">PRIME LOGISTICS CARGO</div>
+    <div style="font-size:24px;font-weight:800;color:#ffffff;">PRESTIGE CARGO LOGISTICS</div>
     <div style="height:3px;width:56px;background:#ff6a13;border-radius:3px;margin-top:14px;"></div>
   </div>
   <div style="padding:34px 40px;">${inner}
@@ -76,7 +76,7 @@ function shell(kicker: string, inner: string, cta: string, url: string) {
     <p style="font-size:13px;color:#6b7893;text-align:center;margin:0;">Questions? Contact us at <a href="mailto:${ADMIN_EMAIL}" style="color:#e5520a;">${ADMIN_EMAIL}</a></p>
   </div>
   <div style="background:#0c1322;padding:16px 40px;text-align:center;">
-    <p style="font-size:12px;color:#6b7893;margin:0;">&copy; ${new Date().getFullYear()} Prime Logistics Cargo. All rights reserved.</p>
+    <p style="font-size:12px;color:#6b7893;margin:0;">&copy; ${new Date().getFullYear()} Prestige Cargo Logistics. All rights reserved.</p>
   </div>
 </div>`;
 }
@@ -125,7 +125,7 @@ type Builder = (name: string, role: string) => string;
 
 async function notifyAll(s: Shipment, subjects: { admin: string; shipper: string; receiver: string }, build: Builder) {
   const results: EmailResult[] = [];
-  const admin = await send(ADMIN_EMAIL, 'Prime Logistics Cargo Admin', subjects.admin, build('Admin', 'Admin'));
+  const admin = await send(ADMIN_EMAIL, 'Prestige Cargo Logistics Admin', subjects.admin, build('Admin', 'Admin'));
   results.push({ role: 'Admin', email: ADMIN_EMAIL, ...admin });
 
   if (s.shipperEmail.trim()) {
@@ -197,8 +197,8 @@ export async function sendReceiverReminder(s: Shipment): Promise<EmailResult> {
 export async function sendContactMessage(form: HTMLFormElement): Promise<boolean> {
   const data = new FormData(form);
   data.append('access_key', WEB3FORMS_ACCESS_KEY);
-  data.append('from_name', 'Prime Logistics Cargo Website');
-  data.append('subject', 'New Contact Form Submission — Prime Logistics Cargo');
+  data.append('from_name', 'Prestige Cargo Logistics Website');
+  data.append('subject', 'New Contact Form Submission — Prestige Cargo Logistics');
   try {
     const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: data });
     const json = (await res.json()) as { success: boolean };

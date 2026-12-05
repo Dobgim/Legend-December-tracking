@@ -181,7 +181,7 @@ function WhyUs() {
       <div className="container-x grid items-center gap-16 lg:grid-cols-2">
         <Reveal className="relative">
           <div className="relative overflow-hidden rounded-[2rem]">
-            <img src="/images/hero-warehouse.jpg" alt="Prime Logistics Cargo fulfilment warehouse" className="aspect-[4/5] w-full object-cover transition duration-[1.5s] hover:scale-105" />
+            <img src="/images/hero-warehouse.jpg" alt="Prestige Cargo Logistics fulfilment warehouse" className="aspect-[4/5] w-full object-cover transition duration-[1.5s] hover:scale-105" />
             <div className="absolute inset-0 bg-linear-to-t from-ink-950/60 to-transparent" />
           </div>
           <motion.div
@@ -204,7 +204,7 @@ function WhyUs() {
         <div>
           <SectionHeading
             align="left"
-            eyebrow="Why Prime Logistics Cargo"
+            eyebrow="Why Prestige Cargo Logistics"
             title={
               <>
                 Reliability you can <span className="text-signal-500">count on</span>
@@ -398,7 +398,7 @@ function LatestNews() {
             eyebrow="News & updates"
             title={
               <>
-                Latest from <span className="text-signal-500">Prime Logistics Cargo</span>
+                Latest from <span className="text-signal-500">Prestige Cargo Logistics</span>
               </>
             }
             text="Christmas shipping advice, company news and new tracking features."
@@ -431,7 +431,7 @@ export function CtaBanner() {
             <div className="absolute inset-0 -z-10 bg-linear-to-r from-signal-600/95 via-signal-500/90 to-signal-500/40" />
             <div className="max-w-xl">
               <h2 className="text-3xl font-bold text-white sm:text-5xl">Ready to ship with confidence?</h2>
-              <p className="mt-4 text-lg text-white/90">Join over 50,000 satisfied customers who trust Prime Logistics Cargo for their global shipping needs.</p>
+              <p className="mt-4 text-lg text-white/90">Join over 50,000 satisfied customers who trust Prestige Cargo Logistics for their global shipping needs.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link to="/contact" className="btn-dark">
                   Get a free quote <ArrowRight className="h-4 w-4" />

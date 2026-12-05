@@ -17,12 +17,12 @@ export function Logo({ light = true }: { light?: boolean }) {
   return (
     <Link to="/" className="group flex items-center gap-3">
       <span className="relative">
-        <img src="/logo.png" alt="Prime Logistics Cargo" className="h-11 w-11 rounded-xl object-cover ring-1 ring-white/10 transition group-hover:scale-105" />
+        <img src="/logo.png" alt="Prestige Cargo Logistics" className="h-11 w-11 rounded-xl object-cover ring-1 ring-white/10 transition group-hover:scale-105" />
         {FESTIVE && <img src="/images/santa-hat.svg" alt="" aria-hidden="true" className="animate-sway pointer-events-none absolute -left-3 -top-4 h-7 w-9 origin-bottom-right" />}
       </span>
       <span className="leading-none">
-        <span className={`block font-display text-[17px] font-bold tracking-[0.2em] ${light ? 'text-white' : 'text-ink-900'}`}>PRIME</span>
-        <span className="block font-display mt-1 text-[11px] font-semibold tracking-[0.16em] text-signal-500">LOGISTICS CARGO</span>
+        <span className={`block font-display text-[17px] font-bold tracking-[0.14em] ${light ? 'text-white' : 'text-ink-900'}`}>PRESTIGE</span>
+        <span className="block font-display mt-1 text-[11px] font-semibold tracking-[0.12em] text-signal-500">CARGO LOGISTICS</span>
       </span>
     </Link>
   );

@@ -8,7 +8,7 @@ import { query } from './db.js';
 
 const scrypt = promisify(scryptCb);
 
-export const COOKIE_NAME = 'plc_admin_session';
+export const COOKIE_NAME = 'pcl_admin_session';
 const SESSION_HOURS = 12;
 const MAX_FAILURES = 5;
 const WINDOW_MINUTES = 15;

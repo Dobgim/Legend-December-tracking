@@ -57,7 +57,7 @@ function Intro() {
           <div className="flex flex-col items-center gap-6">
             <motion.img
               src="/logo.png"
-              alt="Prime Logistics Cargo"
+              alt="Prestige Cargo Logistics"
               className="h-20 w-20 rounded-2xl"
               initial={{ scale: 0.7, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}

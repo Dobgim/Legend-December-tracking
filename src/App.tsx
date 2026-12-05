@@ -14,13 +14,13 @@ const News = lazy(() => import('./pages/News'));
 const NewsArticle = lazy(() => import('./pages/News').then((m) => ({ default: m.NewsArticlePage })));
 
 const TITLES: Record<string, string> = {
-  '/': 'Prime Logistics Cargo – Your Trusted Global Cargo Partner',
-  '/about': 'About Us – Prime Logistics Cargo',
-  '/services': 'Our Services – Prime Logistics Cargo',
-  '/contact': 'Contact Us – Prime Logistics Cargo',
-  '/track': 'Track Your Shipment – Prime Logistics Cargo',
-  '/news': 'News & Updates – Prime Logistics Cargo',
-  [ADMIN_PATH]: 'Admin Portal – Prime Logistics Cargo',
+  '/': 'Prestige Cargo Logistics – Your Trusted Global Cargo Partner',
+  '/about': 'About Us – Prestige Cargo Logistics',
+  '/services': 'Our Services – Prestige Cargo Logistics',
+  '/contact': 'Contact Us – Prestige Cargo Logistics',
+  '/track': 'Track Your Shipment – Prestige Cargo Logistics',
+  '/news': 'News & Updates – Prestige Cargo Logistics',
+  [ADMIN_PATH]: 'Admin Portal – Prestige Cargo Logistics',
 };
 
 function TitleSync() {

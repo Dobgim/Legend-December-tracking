@@ -80,7 +80,7 @@ export function Footer() {
       <div className="relative border-t border-white/10">
         <div className="container-x flex flex-col items-center justify-between gap-2 py-6 text-xs sm:flex-row">
           <p>
-            &copy; {new Date().getFullYear()} <span className="text-white">Prime Logistics Cargo</span>. All rights reserved.
+            &copy; {new Date().getFullYear()} <span className="text-white">Prestige Cargo Logistics</span>. All rights reserved.
           </p>
           <p>{FESTIVE ? 'Merry Christmas and a happy, well-delivered New Year.' : 'Reliable global shipping, tracked every mile.'}</p>
         </div>

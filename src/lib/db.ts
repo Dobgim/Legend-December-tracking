@@ -80,7 +80,7 @@ export function generateTrackingId(): string {
       if (suffix.length === 7) break;
     }
   }
-  return `PLC-${year}-${suffix}`;
+  return `PCL-${year}-${suffix}`;
 }
 
 /** Signs the admin in. Returns an error message, or null on success. */

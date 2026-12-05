@@ -143,7 +143,7 @@ function Login({ onSuccess }: { onSuccess: () => void }) {
         transition={{ duration: 0.6 }}
         className="glass w-full max-w-md rounded-[2rem] p-8 shadow-2xl sm:p-10"
       >
-        <img src="/logo.png" alt="Prime Logistics Cargo" className="h-14 w-14 rounded-2xl" />
+        <img src="/logo.png" alt="Prestige Cargo Logistics" className="h-14 w-14 rounded-2xl" />
         <h1 className="mt-6 text-3xl font-bold text-white">Admin portal</h1>
         <p className="mt-1 text-sm text-ink-300">Sign in to manage shipments.</p>
 
@@ -352,7 +352,7 @@ function Dashboard({ toast, onLogout }: { toast: (k: ToastKind, m: string) => vo
     <div className="flex items-center gap-3 border-b border-white/10 p-5">
       <img src="/logo.png" alt="" className="h-10 w-10 rounded-xl" />
       <span className="font-display font-bold leading-tight text-white">
-        PRIME <span className="block text-[11px] tracking-[0.14em] text-signal-500">LOGISTICS CARGO</span>
+        PRESTIGE <span className="block text-[11px] tracking-[0.12em] text-signal-500">CARGO LOGISTICS</span>
       </span>
     </div>
   );

@@ -85,7 +85,7 @@ export default function About() {
             />
             <Reveal delay={0.1}>
               <p className="mt-6 leading-relaxed text-ink-500">
-                Founded in 2009, Prime Logistics Cargo began with a simple yet powerful vision: to make worldwide shipping accessible, reliable, and transparent for everyone. From our humble beginning as a small courier
+                Founded in 2009, Prestige Cargo Logistics began with a simple yet powerful vision: to make worldwide shipping accessible, reliable, and transparent for everyone. From our humble beginning as a small courier
                 service in New York, we have grown into a globally recognized logistics brand serving clients across 180+ countries.
               </p>
               <p className="mt-4 leading-relaxed text-ink-500">
@@ -147,7 +147,7 @@ export default function About() {
         <div className="container-x">
           <SectionHeading
             eyebrow="Meet the team"
-            title="The people behind Prime Logistics Cargo"
+            title="The people behind Prestige Cargo Logistics"
             text="Our expert global team works tirelessly to ensure every shipment reaches its destination safely."
           />
           <Stagger className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

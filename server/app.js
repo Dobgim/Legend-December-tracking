@@ -1,4 +1,4 @@
-// Prime Logistics Cargo API (Express). Runs as a Vercel serverless function
+// Prestige Cargo Logistics API (Express). Runs as a Vercel serverless function
 // through api/index.js, and as a normal Node server locally (server/dev.js).
 
 import express from 'express';

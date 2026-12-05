@@ -1,4 +1,4 @@
-// Database access for the Prime Logistics Cargo API.
+// Database access for the Prestige Cargo Logistics API.
 //
 // Production (Vercel): set DATABASE_URL to any PostgreSQL connection string
 // (Neon via the Vercel Marketplace, Railway, Render, your own server, etc.).

@@ -77,9 +77,9 @@ export const Invoice = forwardRef<HTMLDivElement, { s: Shipment }>(function Invo
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-6 bg-[#070b14] px-6 py-7 sm:px-10">
         <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="Prime Logistics Cargo" className="h-14 w-14 rounded-xl bg-white" />
+          <img src="/logo.png" alt="Prestige Cargo Logistics" className="h-14 w-14 rounded-xl bg-white" />
           <div>
-            <p className="font-display text-xl font-bold text-white">PRIME LOGISTICS CARGO</p>
+            <p className="font-display text-xl font-bold text-white">PRESTIGE CARGO LOGISTICS</p>
             <p className="text-xs uppercase tracking-[0.25em] text-[#ff8a3d]">Global Logistics</p>
             <p className="mt-2 text-xs text-[#98a3b8]">{CONTACT.address}</p>
             <p className="text-xs text-[#98a3b8]">
@@ -95,7 +95,7 @@ export const Invoice = forwardRef<HTMLDivElement, { s: Shipment }>(function Invo
               <p className="font-mono text-sm font-semibold text-white">{invoiceNo}</p>
               <p className="mt-1 text-xs text-[#98a3b8]">Issued {fmtDate(s.shipDate || new Date().toISOString().slice(0, 10))}</p>
             </div>
-            <img src="/stamp.png" alt="Prime Logistics Cargo company stamp" className="h-20 w-20 shrink-0" />
+            <img src="/stamp.png" alt="Prestige Cargo Logistics company stamp" className="h-20 w-20 shrink-0" />
           </div>
           <div className="rounded-xl bg-white p-2 text-center">
             {qr ? <img src={qr} alt={`QR code to track shipment ${s.id}`} className="h-24 w-24" /> : <div className="h-24 w-24" />}
@@ -238,7 +238,7 @@ export const Invoice = forwardRef<HTMLDivElement, { s: Shipment }>(function Invo
             <p className="font-semibold text-[#1c2740]">Track this shipment live</p>
             <p className="mt-1 break-all">{trackingLink(s.id)}</p>
             <p className="mt-3">
-              This document confirms the shipment details registered with Prime Logistics Cargo. Please keep it for your records and quote the tracking ID in any correspondence.
+              This document confirms the shipment details registered with Prestige Cargo Logistics. Please keep it for your records and quote the tracking ID in any correspondence.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-6 text-xs text-[#6b7893] sm:w-80">
@@ -329,7 +329,7 @@ export function InvoiceActions({ s, target }: { s: Shipment; target: React.RefOb
         first = false;
         y += pageHpx;
       }
-      pdf.save(`PrimeLogisticsCargo_Invoice_${s.id}.pdf`);
+      pdf.save(`PrestigeCargoLogistics_Invoice_${s.id}.pdf`);
     } catch (err) {
       console.error(err);
       alert('PDF generation failed. Please use Print instead.');
