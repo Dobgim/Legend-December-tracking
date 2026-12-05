@@ -5,13 +5,33 @@ import Home from './pages/Home';
 import { ADMIN_PATH } from './lib/config';
 import { FESTIVE } from './components/festive/season';
 
-const About = lazy(() => import('./pages/About'));
-const Services = lazy(() => import('./pages/Services'));
-const Contact = lazy(() => import('./pages/Contact'));
-const Track = lazy(() => import('./pages/Track'));
-const Admin = lazy(() => import('./pages/Admin'));
-const News = lazy(() => import('./pages/News'));
-const NewsArticle = lazy(() => import('./pages/News').then((m) => ({ default: m.NewsArticlePage })));
+const loadAbout = () => import('./pages/About');
+const loadServices = () => import('./pages/Services');
+const loadContact = () => import('./pages/Contact');
+const loadTrack = () => import('./pages/Track');
+const loadAdmin = () => import('./pages/Admin');
+const loadNews = () => import('./pages/News');
+
+const About = lazy(loadAbout);
+const Services = lazy(loadServices);
+const Contact = lazy(loadContact);
+const Track = lazy(loadTrack);
+const Admin = lazy(loadAdmin);
+const News = lazy(loadNews);
+const NewsArticle = lazy(() => loadNews().then((m) => ({ default: m.NewsArticlePage })));
+
+/** After the first page has shown, quietly fetch the other pages so links open instantly. */
+function PreloadPages() {
+  useEffect(() => {
+    const run = () => {
+      for (const load of [loadTrack, loadAbout, loadServices, loadContact, loadNews]) load().catch(() => {});
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 2000 });
+    else setTimeout(run, 1200);
+  }, []);
+  return null;
+}
 
 const TITLES: Record<string, string> = {
   '/': 'Prestige Cargo Logistics – Your Trusted Global Cargo Partner',
@@ -48,7 +68,7 @@ function Legacy({ to }: { to: string }) {
 function NotFound() {
   return (
     <section className="relative isolate grid min-h-[80vh] place-items-center overflow-hidden bg-ink-950 px-5 pt-24 text-center">
-      <img src="/images/containers.jpg" alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20" />
+      <img src="/images/containers.webp" alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20" />
       <div>
         <p className="font-display text-8xl font-bold text-signal-500">404</p>
         <h1 className="mt-4 text-3xl font-bold text-white">This shipment went off-route</h1>
@@ -68,6 +88,7 @@ export function App() {
     <BrowserRouter>
       <TitleSync />
       <FaviconSync />
+      <PreloadPages />
       <Suspense fallback={<Fallback />}>
         <Routes>
           <Route element={<Layout />}>

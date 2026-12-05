@@ -22,7 +22,7 @@ export default function Track() {
     const id = raw.trim().toUpperCase();
     if (!id) return;
     setView({ kind: 'loading' });
-    const [s] = await Promise.all([getShipment(id).catch(() => null), new Promise((r) => setTimeout(r, 600))]);
+    const s = await getShipment(id).catch(() => null);
     if (!s) {
       setView({ kind: 'notfound', id });
       return;
@@ -61,7 +61,7 @@ export default function Track() {
     <>
       <PageHero
         crumb="Track Package"
-        image="/images/earth-network.jpg"
+        image="/images/earth-network.webp"
         title={
           <>
             Track your <span className="text-signal-500">shipment</span>
@@ -140,9 +140,9 @@ function Idle() {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-6 md:grid-cols-3">
       {[
-        { img: '/images/port-aerial.jpg', t: 'Find your tracking ID', d: 'It is on your shipping receipt and in your confirmation email.' },
-        { img: '/images/land-transport.jpg', t: 'Follow it live', d: 'See your package move along its route at real-world speed.' },
-        { img: '/images/warehouse-racks.jpg', t: 'Keep your invoice', d: 'Print or download your invoice with a QR code.' },
+        { img: '/images/port-aerial.webp', t: 'Find your tracking ID', d: 'It is on your shipping receipt and in your confirmation email.' },
+        { img: '/images/land-transport.webp', t: 'Follow it live', d: 'See your package move along its route at real-world speed.' },
+        { img: '/images/warehouse-racks.webp', t: 'Keep your invoice', d: 'Print or download your invoice with a QR code.' },
       ].map((c, n) => (
         <motion.div
           key={c.t}

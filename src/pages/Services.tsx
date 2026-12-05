@@ -12,7 +12,7 @@ export default function Services() {
     <>
       <PageHero
         crumb="Services"
-        image="/images/sea-freight.jpg"
+        image="/images/sea-freight.webp"
         title={
           <>
             Logistics built for <span className="text-signal-500">every cargo.</span>
@@ -75,7 +75,7 @@ export default function Services() {
       </section>
 
       <section className="relative isolate overflow-hidden bg-ink-950 py-24 sm:py-32">
-        <img src="/images/port-aerial.jpg" alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover opacity-15" />
+        <img src="/images/port-aerial.webp" alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover opacity-15" />
         <div className="container-x">
           <SectionHeading dark eyebrow="Our process" title="How it works" text="Simple, transparent, and fast. Shipping with Prestige Cargo Logistics is a seamless 4-step process." />
           <Stagger className="relative mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">

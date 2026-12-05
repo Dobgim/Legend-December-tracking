@@ -18,7 +18,7 @@ export default function News() {
     <>
       <PageHero
         crumb="News"
-        image="/images/xmas-flatlay.jpg"
+        image="/images/xmas-flatlay.webp"
         title={
           <>
             News &amp; <span className="text-signal-500">updates</span>

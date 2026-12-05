@@ -37,7 +37,7 @@ export function HolidaySection() {
 
   return (
     <section className="relative isolate overflow-hidden bg-holly-800 py-24 sm:py-28">
-      <img src="/images/hero-air-cargo.jpg" alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover opacity-20" />
+      <img src="/images/hero-air-cargo.webp" alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover opacity-20" />
       <div className="absolute inset-0 -z-10 bg-linear-to-br from-ink-950/90 via-holly-800/85 to-berry-500/40" />
       {/* Ribbon across the corner */}
       <div className="absolute -right-24 top-10 -z-10 h-10 w-96 rotate-45 bg-berry-500/80 shadow-lg" />
@@ -96,7 +96,7 @@ export function HolidaySection() {
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             className="relative overflow-hidden rounded-[2rem] border-8 border-white/90 shadow-2xl shadow-black/40"
           >
-            <img src="/images/xmas-tree.jpg" alt="Decorated Christmas tree with red and gold ornaments" className="aspect-[3/4] w-full object-cover" />
+            <img src="/images/xmas-tree.webp" alt="Decorated Christmas tree with red and gold ornaments" className="aspect-[3/4] w-full object-cover" />
             <div className="absolute inset-0 bg-linear-to-t from-ink-950/50 to-transparent" />
             <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-holly-800">Merry Christmas</span>
           </motion.div>
@@ -108,7 +108,7 @@ export function HolidaySection() {
             transition={{ delay: 0.35, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="animate-float absolute -left-2 bottom-0 w-44 overflow-hidden rounded-2xl border-[6px] border-white shadow-2xl sm:w-56"
           >
-            <img src="/images/xmas-gifts.jpg" alt="Christmas gifts wrapped in red and white paper" className="aspect-[4/3] w-full object-cover" />
+            <img src="/images/xmas-gifts.webp" alt="Christmas gifts wrapped in red and white paper" className="aspect-[4/3] w-full object-cover" />
           </motion.div>
 
           <motion.div
@@ -118,7 +118,7 @@ export function HolidaySection() {
             transition={{ delay: 0.6, type: 'spring', stiffness: 160, damping: 14 }}
             className="absolute -right-3 top-8 h-28 w-28 overflow-hidden rounded-full border-[5px] border-gold-400 shadow-xl sm:h-32 sm:w-32"
           >
-            <img src="/images/xmas-ornaments.jpg" alt="Glowing Christmas tree ornaments" className="h-full w-full object-cover" />
+            <img src="/images/xmas-ornaments.webp" alt="Glowing Christmas tree ornaments" className="h-full w-full object-cover" />
           </motion.div>
         </div>
       </div>

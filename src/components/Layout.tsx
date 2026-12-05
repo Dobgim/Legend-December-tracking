@@ -40,39 +40,6 @@ function BackToTop() {
   );
 }
 
-/** Short branded intro shown on first load. */
-function Intro() {
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setDone(true), 1100);
-    return () => clearTimeout(t);
-  }, []);
-  return (
-    <AnimatePresence>
-      {!done && (
-        <motion.div
-          className="fixed inset-0 z-[100] grid place-items-center bg-ink-950"
-          exit={{ opacity: 0, transition: { duration: 0.5 } }}
-        >
-          <div className="flex flex-col items-center gap-6">
-            <motion.img
-              src="/logo.png"
-              alt="Prestige Cargo Logistics"
-              className="h-20 w-20 rounded-2xl"
-              initial={{ scale: 0.7, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5 }}
-            />
-            <div className="h-1 w-40 overflow-hidden rounded-full bg-white/10">
-              <motion.div className="h-full bg-signal-500" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 0.9, ease: 'easeInOut' }} />
-            </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
 export function Layout() {
   const location = useLocation();
 
@@ -89,13 +56,12 @@ export function Layout() {
 
   return (
     <>
-      <Intro />
       <ScrollProgress />
       {FESTIVE && <Snowfall />}
       <Navbar />
-      <motion.main key={location.pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+      <main>
         <Outlet />
-      </motion.main>
+      </main>
       <Footer />
       <BackToTop />
       {FESTIVE && <HolidayWelcome />}

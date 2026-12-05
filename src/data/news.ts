@@ -24,7 +24,7 @@ export const NEWS: NewsArticle[] = [
     date: '2026-12-04',
     category: 'Christmas Shipping',
     excerpt: 'December is our busiest month. Here is when we recommend booking each service so your parcels and gifts arrive before 25 December.',
-    image: '/images/xmas-gifts.jpg',
+    image: '/images/xmas-gifts.webp',
     imageAlt: 'Wrapped Christmas presents with red ribbons',
     readMinutes: 3,
     body: [
@@ -58,7 +58,7 @@ export const NEWS: NewsArticle[] = [
     date: '2026-12-04',
     category: 'Company News',
     excerpt: 'We have rebuilt prestigecargologistics.com from the ground up: a faster site, a cleaner design and live tracking that follows your package across the map.',
-    image: '/images/earth-network.jpg',
+    image: '/images/earth-network.webp',
     imageAlt: 'City lights seen from orbit at night',
     readMinutes: 2,
     body: [
@@ -81,7 +81,7 @@ export const NEWS: NewsArticle[] = [
     date: '2026-12-03',
     category: 'Product Update',
     excerpt: 'Air, sea and road shipments each travel at their true speed on the map, stop exactly where they are when on hold, and continue from there when they resume.',
-    image: '/images/world-map.jpg',
+    image: '/images/world-map.webp',
     imageAlt: 'Printed world map',
     readMinutes: 2,
     body: [
@@ -102,7 +102,7 @@ export const NEWS: NewsArticle[] = [
     date: '2026-12-02',
     category: 'Product Update',
     excerpt: 'Our team can now send the receiver a reminder before delivery, with the expected date, the address and a link to the live map.',
-    image: '/images/xmas-gift-hand.jpg',
+    image: '/images/xmas-gift-hand.webp',
     imageAlt: 'Person holding a wrapped parcel',
     readMinutes: 1,
     body: [
@@ -116,7 +116,7 @@ export const NEWS: NewsArticle[] = [
     date: '2026-12-01',
     category: 'Christmas Shipping',
     excerpt: 'Planning to fly a pet home for Christmas? Start the paperwork now. Here is what our pet relocation team needs from you.',
-    image: '/images/pet-holiday.jpg',
+    image: '/images/pet-holiday.webp',
     imageAlt: 'Small dog wearing a red Christmas jumper',
     readMinutes: 2,
     body: [
@@ -138,7 +138,7 @@ export const NEWS: NewsArticle[] = [
     date: '2026-11-28',
     category: 'Company News',
     excerpt: 'Online orders peak from Black Friday to Christmas. Here is how our fulfilment and last-mile teams prepare for the rush.',
-    image: '/images/courier.jpg',
+    image: '/images/courier.webp',
     imageAlt: 'Courier on a scooter making a delivery at night',
     readMinutes: 2,
     body: [

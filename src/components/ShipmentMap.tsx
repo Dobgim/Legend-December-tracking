@@ -154,7 +154,7 @@ export function ShipmentMap({ shipment }: { shipment: Shipment }) {
         <div ref={el} className="h-full w-full" />
         {state !== 'ready' && (
           <div className="absolute inset-0 grid place-items-center">
-            <img src="/images/world-map.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-30" />
+            <img src="/images/world-map.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-30" />
             <div className="relative flex flex-col items-center gap-2 rounded-2xl bg-white/90 px-6 py-4 text-sm text-ink-500 shadow">
               {state === 'loading' ? (
                 <>

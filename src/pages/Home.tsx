@@ -13,10 +13,10 @@ import { Solutions } from '../components/Solutions';
 import { NEWS } from '../data/news';
 
 const HERO_SLIDES = [
-  { src: '/images/port-aerial.jpg', label: 'Port operations' },
-  { src: '/images/sea-freight.jpg', label: 'Ocean freight' },
-  { src: '/images/air-freight.jpg', label: 'Air cargo' },
-  { src: '/images/land-transport.jpg', label: 'Road haulage' },
+  { src: '/images/port-aerial.webp', label: 'Port operations' },
+  { src: '/images/sea-freight.webp', label: 'Ocean freight' },
+  { src: '/images/air-freight.webp', label: 'Air cargo' },
+  { src: '/images/land-transport.webp', label: 'Road haulage' },
 ];
 
 function HeroCarousel() {
@@ -181,7 +181,7 @@ function WhyUs() {
       <div className="container-x grid items-center gap-16 lg:grid-cols-2">
         <Reveal className="relative">
           <div className="relative overflow-hidden rounded-[2rem]">
-            <img src="/images/hero-warehouse.jpg" alt="Prestige Cargo Logistics fulfilment warehouse" className="aspect-[4/5] w-full object-cover transition duration-[1.5s] hover:scale-105" />
+            <img src="/images/hero-warehouse.webp" alt="Prestige Cargo Logistics fulfilment warehouse" className="aspect-[4/5] w-full object-cover transition duration-[1.5s] hover:scale-105" />
             <div className="absolute inset-0 bg-linear-to-t from-ink-950/60 to-transparent" />
           </div>
           <motion.div
@@ -191,7 +191,7 @@ function WhyUs() {
             viewport={{ once: true }}
             transition={{ delay: 0.3, duration: 0.7 }}
           >
-            <img src="/images/hero-air-cargo.jpg" alt="Cargo aircraft being loaded at night" className="aspect-[4/3] w-full object-cover" />
+            <img src="/images/hero-air-cargo.webp" alt="Cargo aircraft being loaded at night" className="aspect-[4/3] w-full object-cover" />
           </motion.div>
           <div className="absolute left-5 top-5 rounded-2xl bg-white/95 px-5 py-4 shadow-xl backdrop-blur">
             <p className="font-display text-3xl font-bold text-ink-900">
@@ -291,7 +291,7 @@ function TrackingBand() {
   const y = useTransform(scrollYProgress, [0, 1], ['-12%', '12%']);
   return (
     <section ref={ref} className="relative isolate overflow-hidden py-28 sm:py-36">
-      <motion.img style={{ y }} src="/images/earth-network.jpg" alt="City lights seen from orbit" className="absolute inset-0 -z-20 h-[125%] w-full object-cover" />
+      <motion.img style={{ y }} src="/images/earth-network.webp" alt="City lights seen from orbit" className="absolute inset-0 -z-20 h-[125%] w-full object-cover" />
       <div className="absolute inset-0 -z-10 bg-ink-950/70" />
       <RouteLines />
       <div className="container-x grid items-center gap-12 lg:grid-cols-2">
@@ -427,7 +427,7 @@ export function CtaBanner() {
       <div className="container-x">
         <Reveal>
           <div className="relative isolate overflow-hidden rounded-[2.5rem] px-8 py-16 sm:px-16 sm:py-20">
-            <img src="/images/containers.jpg" alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover" />
+            <img src="/images/containers.webp" alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover" />
             <div className="absolute inset-0 -z-10 bg-linear-to-r from-signal-600/95 via-signal-500/90 to-signal-500/40" />
             <div className="max-w-xl">
               <h2 className="text-3xl font-bold text-white sm:text-5xl">Ready to ship with confidence?</h2>

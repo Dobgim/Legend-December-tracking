@@ -43,7 +43,7 @@ export default function About() {
     <>
       <PageHero
         crumb="About Us"
-        image="/images/hero-port.jpg"
+        image="/images/hero-port.webp"
         title={
           <>
             More than logistics — <span className="text-signal-500">a commitment.</span>
@@ -56,8 +56,8 @@ export default function About() {
         <div className="container-x grid items-center gap-16 lg:grid-cols-2">
           <Reveal className="relative">
             <div className="grid grid-cols-2 gap-4">
-              <img src="/images/hero-warehouse.jpg" alt="Warehouse operations" className="mt-12 aspect-[3/4] w-full rounded-3xl object-cover" />
-              <img src="/images/hero-air-cargo.jpg" alt="Air cargo loading" className="aspect-[3/4] w-full rounded-3xl object-cover" />
+              <img src="/images/hero-warehouse.webp" alt="Warehouse operations" className="mt-12 aspect-[3/4] w-full rounded-3xl object-cover" />
+              <img src="/images/hero-air-cargo.webp" alt="Air cargo loading" className="aspect-[3/4] w-full rounded-3xl object-cover" />
             </div>
             <motion.div
               initial={{ opacity: 0, scale: 0.6, rotate: -8 }}
@@ -106,7 +106,7 @@ export default function About() {
       </section>
 
       <section className="relative isolate overflow-hidden bg-ink-950 py-24">
-        <img src="/images/world-map.jpg" alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover opacity-10 grayscale" />
+        <img src="/images/world-map.webp" alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover opacity-10 grayscale" />
         <div className="container-x">
           <SectionHeading dark eyebrow="Our track record" title="Numbers that speak for themselves" />
           <Stagger className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/10 md:grid-cols-3">
@@ -156,7 +156,7 @@ export default function About() {
                 <div className="group overflow-hidden rounded-3xl bg-white text-center shadow-sm transition hover:shadow-xl">
                   <div className="relative h-40 overflow-hidden">
                     <img
-                      src={['/images/port-aerial.jpg', '/images/warehouse-racks.jpg', '/images/sea-freight.jpg', '/images/air-freight.jpg'][n]}
+                      src={['/images/port-aerial.webp', '/images/warehouse-racks.webp', '/images/sea-freight.webp', '/images/air-freight.webp'][n]}
                       alt=""
                       aria-hidden
                       className="h-full w-full object-cover transition duration-700 group-hover:scale-110"

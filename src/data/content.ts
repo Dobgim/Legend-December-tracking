@@ -43,7 +43,7 @@ export const SERVICES: Service[] = [
       'Real-time flight tracking and notifications',
       'Full cargo insurance included',
     ],
-    image: '/images/air-freight.jpg',
+    image: '/images/air-freight.webp',
     icon: Plane,
   },
   {
@@ -58,7 +58,7 @@ export const SERVICES: Service[] = [
       'Temperature-controlled reefer containers',
       'Hazardous material handling certified',
     ],
-    image: '/images/sea-freight.jpg',
+    image: '/images/sea-freight.webp',
     icon: Anchor,
   },
   {
@@ -73,7 +73,7 @@ export const SERVICES: Service[] = [
       'GPS-tracked fleet for live monitoring',
       'Oversized and heavy cargo specialists',
     ],
-    image: '/images/land-transport.jpg',
+    image: '/images/land-transport.webp',
     icon: Truck,
   },
   {
@@ -88,7 +88,7 @@ export const SERVICES: Service[] = [
       'HS code classification expertise',
       'Compliance with international trade laws',
     ],
-    image: '/images/port-aerial.jpg',
+    image: '/images/port-aerial.webp',
     icon: FileCheck2,
   },
   {
@@ -103,7 +103,7 @@ export const SERVICES: Service[] = [
       'Returns management and processing',
       'Inventory analytics and reporting portal',
     ],
-    image: '/images/warehouse-racks.jpg',
+    image: '/images/warehouse-racks.webp',
     icon: Boxes,
   },
   {
@@ -118,7 +118,7 @@ export const SERVICES: Service[] = [
       'Live pet tracking and status updates',
       'Airport lounge care and rest stops',
     ],
-    image: '/images/pet-relocation.jpg',
+    image: '/images/pet-relocation.webp',
     icon: PawPrint,
   },
 ];

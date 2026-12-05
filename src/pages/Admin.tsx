@@ -134,7 +134,7 @@ function Login({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <div className="relative isolate grid min-h-screen place-items-center overflow-hidden px-4">
-      <img src="/images/hero-air-cargo.jpg" alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover opacity-40" />
+      <img src="/images/hero-air-cargo.webp" alt="" aria-hidden className="absolute inset-0 -z-20 h-full w-full object-cover opacity-40" />
       <div className="absolute inset-0 -z-10 bg-linear-to-br from-ink-950 via-ink-950/90 to-ink-950/60" />
       <motion.form
         onSubmit={submit}

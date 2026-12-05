@@ -17,7 +17,7 @@ const QUICK = [
 export function Footer() {
   return (
     <footer className="no-print relative overflow-hidden bg-ink-950 text-ink-300">
-      <img src="/images/world-map.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-[0.06] grayscale" />
+      <img src="/images/world-map.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-[0.06] grayscale" />
       <div className="container-x relative grid gap-12 py-20 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
         <div>
           <Logo />

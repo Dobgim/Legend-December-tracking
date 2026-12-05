@@ -79,7 +79,7 @@ export function HolidayWelcome() {
             {/* Photo header */}
             <div className="relative h-52 overflow-hidden bg-ink-950 sm:h-60">
               <motion.img
-                src="/images/xmas-tree-lit.jpg"
+                src="/images/xmas-tree-lit.webp"
                 alt="Family decorating a lit Christmas tree"
                 className="h-full w-full object-cover"
                 initial={{ scale: 1.15 }}

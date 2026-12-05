@@ -29,7 +29,7 @@ export default function Contact() {
     <>
       <PageHero
         crumb="Contact"
-        image="/images/hero-air-cargo.jpg"
+        image="/images/hero-air-cargo.webp"
         title={
           <>
             Let&apos;s move <span className="text-signal-500">your cargo.</span>
@@ -67,7 +67,7 @@ export default function Contact() {
 
           <Reveal delay={0.15}>
             <form onSubmit={onSubmit} className="relative overflow-hidden rounded-[2rem] bg-ink-950 p-7 shadow-2xl sm:p-10">
-              <img src="/images/world-map.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-[0.07] grayscale" />
+              <img src="/images/world-map.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-[0.07] grayscale" />
               <div className="relative">
                 <h3 className="text-2xl font-bold text-white">Send a message</h3>
                 <p className="mt-1 text-sm text-ink-300">We usually respond within a few hours.</p>

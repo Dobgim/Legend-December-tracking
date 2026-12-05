@@ -38,7 +38,7 @@ function useQr(text: string) {
 export const Invoice = forwardRef<HTMLDivElement, { s: Shipment }>(function Invoice({ s }, ref) {
   const qr = useQr(trackingLink(s.id));
   const [bg, fg] = STATUS_HEX[s.status] ?? STATUS_HEX.PENDING;
-  const invoiceNo = `INV-${s.id.replace(/^PC-/, '')}`;
+  const invoiceNo = `INV-${s.id}`;
   const paid = s.payments.reduce((sum, payment) => sum + payment.amount, 0);
   const balance = Math.max(0, s.invoiceTotal - paid);
 
@@ -87,19 +87,16 @@ export const Invoice = forwardRef<HTMLDivElement, { s: Shipment }>(function Invo
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <p className="font-display text-2xl font-bold text-white">INVOICE</p>
-              <p className="mt-1 text-xs text-[#98a3b8]">Invoice no.</p>
-              <p className="font-mono text-sm font-semibold text-white">{invoiceNo}</p>
-              <p className="mt-1 text-xs text-[#98a3b8]">Issued {fmtDate(s.shipDate || new Date().toISOString().slice(0, 10))}</p>
-            </div>
-            <img src="/stamp.png" alt="Prestige Cargo Logistics company stamp" className="h-20 w-20 shrink-0" />
+        <div className="flex items-center gap-5">
+          <div className="text-right">
+            <p className="font-display text-2xl font-bold text-white">INVOICE</p>
+            <p className="mt-1 text-xs text-[#98a3b8]">Invoice no.</p>
+            <p className="font-mono text-sm font-semibold text-white">{invoiceNo}</p>
+            <p className="mt-1 text-xs text-[#98a3b8]">Issued {fmtDate(s.shipDate || new Date().toISOString().slice(0, 10))}</p>
           </div>
-          <div className="rounded-xl bg-white p-2 text-center">
-            {qr ? <img src={qr} alt={`QR code to track shipment ${s.id}`} className="h-24 w-24" /> : <div className="h-24 w-24" />}
-            <p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-[#45536f]">Scan to track</p>
+          {/* Company stamp, top right */}
+          <div className="grid h-28 w-28 shrink-0 -rotate-6 place-items-center rounded-full bg-white p-1.5 shadow-lg ring-2 ring-[#b94b50]/30">
+            <img src="/stamp.png" alt="Prestige Cargo Logistics company stamp" className="h-full w-full object-contain" />
           </div>
         </div>
       </div>
@@ -232,24 +229,28 @@ export const Invoice = forwardRef<HTMLDivElement, { s: Shipment }>(function Invo
           )}
         </div>
 
-        {/* Footer */}
-        <div className="grid gap-6 border-t border-dashed border-[#c7cedb] pt-6 sm:grid-cols-[1fr_auto]">
+        {/* Footer: details and signatures on the left, QR code bottom right */}
+        <div className="grid gap-6 border-t border-dashed border-[#c7cedb] pt-6 sm:grid-cols-[1fr_auto] sm:items-end">
           <div className="text-xs leading-relaxed text-[#6b7893]">
             <p className="font-semibold text-[#1c2740]">Track this shipment live</p>
             <p className="mt-1 break-all">{trackingLink(s.id)}</p>
             <p className="mt-3">
               This document confirms the shipment details registered with Prestige Cargo Logistics. Please keep it for your records and quote the tracking ID in any correspondence.
             </p>
+            <div className="mt-6 grid max-w-md grid-cols-2 gap-6">
+              <div>
+                <div className="h-10 border-b border-[#98a3b8]" />
+                <p className="mt-1">Sender signature</p>
+              </div>
+              <div>
+                <div className="h-10 border-b border-[#98a3b8]" />
+                <p className="mt-1">Receiver signature</p>
+              </div>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-6 text-xs text-[#6b7893] sm:w-80">
-            <div>
-              <div className="h-10 border-b border-[#98a3b8]" />
-              <p className="mt-1">Sender signature</p>
-            </div>
-            <div>
-              <div className="h-10 border-b border-[#98a3b8]" />
-              <p className="mt-1">Receiver signature</p>
-            </div>
+          <div className="justify-self-end rounded-xl border border-[#e4e8ef] bg-white p-3 text-center shadow-sm">
+            {qr ? <img src={qr} alt={`QR code to track shipment ${s.id}`} className="h-32 w-32" /> : <div className="h-32 w-32" />}
+            <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#45536f]">Scan to track</p>
           </div>
         </div>
       </div>

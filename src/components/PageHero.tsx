@@ -40,7 +40,7 @@ export function PageHero({
           transition={{ delay: 0.5, duration: 0.9 }}
           className="pointer-events-none absolute bottom-10 right-[5%] hidden w-52 overflow-hidden rounded-3xl border-[6px] border-white/90 shadow-2xl lg:block xl:w-60"
         >
-          <img src="/images/xmas-gift-hand.jpg" alt="" aria-hidden className="aspect-[4/5] w-full object-cover" />
+          <img src="/images/xmas-gift-hand.webp" alt="" aria-hidden className="aspect-[4/5] w-full object-cover" />
           <span className="absolute bottom-3 left-3 rounded-full bg-berry-500 px-3 py-1 text-xs font-semibold text-white">Happy holidays</span>
         </motion.div>
       )}
