@@ -10,8 +10,9 @@ export const WEB3FORMS_ACCESS_KEY: string = import.meta.env.VITE_WEB3FORMS_KEY ?
 export const GOOGLE_MAPS_KEY: string = import.meta.env.VITE_GOOGLE_MAPS_KEY ?? '';
 
 // Inbox that receives shipment notifications and contact-form messages.
-// It must be the email address your Web3Forms access key is registered to.
-export const ADMIN_EMAIL = 'primecargoflow22@gmail.com';
+// Web3Forms delivers only to the email its access key was created with, so
+// create a key for this address at web3forms.com and set VITE_WEB3FORMS_KEY.
+export const ADMIN_EMAIL = 'info@prestigecargologistics.com';
 export const SITE_DOMAIN = 'https://prestigecargologistics.com';
 // Private admin URL. Set VITE_ADMIN_PATH (e.g. /pcl-operations-xxxx); the login,
 // not the path, is what protects the admin area.
