@@ -11,6 +11,7 @@ import {
   Info,
   KeyRound,
   Loader2,
+  Mail,
   LogOut,
   Menu,
   Package,
@@ -25,7 +26,7 @@ import {
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { changeAdminPassword, deleteShipment, generateTrackingId, getAdminShipment, getAllShipments, hasAdminSession, loginAdmin, logoutAdmin, saveShipment } from '../lib/db';
-import { notifyShipmentCreated, notifyShipmentUpdated, sendReceiverReminder, type EmailResult, type FieldChange } from '../lib/email';
+import { getEmailStatus, notifyShipmentCreated, sendTestEmail, notifyShipmentUpdated, sendReceiverReminder, type EmailResult, type FieldChange } from '../lib/email';
 import { nextMovement } from '../lib/movement';
 import { STATUS_LABEL, statusClasses } from '../lib/status';
 import { StringLights } from '../components/festive/Decorations';
@@ -327,7 +328,7 @@ function Dashboard({ toast, onLogout }: { toast: (k: ToastKind, m: string) => vo
         [
           { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
           { id: 'shipments', label: 'Shipments', icon: Package },
-          { id: 'security', label: 'Security', icon: KeyRound },
+          { id: 'security', label: 'Settings', icon: KeyRound },
         ] as const
       ).map((n) => (
         <button
@@ -397,7 +398,7 @@ function Dashboard({ toast, onLogout }: { toast: (k: ToastKind, m: string) => vo
               <Menu className="h-5 w-5" />
             </button>
             <h1 className="text-lg font-semibold text-white sm:text-xl">
-              {tab === 'dashboard' ? 'Dashboard overview' : tab === 'shipments' ? 'All shipments' : 'Account security'}
+              {tab === 'dashboard' ? 'Dashboard overview' : tab === 'shipments' ? 'All shipments' : 'Settings'}
             </h1>
           </div>
           <div className="flex items-center gap-3 text-sm">
@@ -408,8 +409,9 @@ function Dashboard({ toast, onLogout }: { toast: (k: ToastKind, m: string) => vo
         </header>
 
         {tab === 'security' ? (
-          <div className="p-5 sm:p-8">
+          <div className="grid items-start gap-6 p-5 sm:p-8 xl:grid-cols-2">
             <ChangePassword toast={toast} />
+            <EmailSettings toast={toast} />
           </div>
         ) : (
         <div className="space-y-8 p-5 sm:p-8">
@@ -570,6 +572,63 @@ function ChangePassword({ toast }: { toast: (k: ToastKind, m: string) => void })
         {busy ? 'Saving...' : 'Update password'}
       </button>
     </form>
+  );
+}
+
+// ---------- Company email ----------
+function EmailSettings({ toast }: { toast: (k: ToastKind, m: string) => void }) {
+  const [status, setStatus] = useState<{ configured: boolean; mailbox: string | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    getEmailStatus()
+      .then(setStatus)
+      .catch(() => setStatus({ configured: false, mailbox: null }));
+  }, []);
+
+  async function test() {
+    setBusy(true);
+    const err = await sendTestEmail();
+    setBusy(false);
+    if (err) toast('error', `Test email failed: ${err}`);
+    else toast('success', `Test email sent to ${status?.mailbox}. Check that inbox.`);
+  }
+
+  return (
+    <div className="max-w-xl rounded-2xl border border-white/10 bg-ink-900 p-6 sm:p-8">
+      <div className="flex items-center gap-3">
+        <span className="grid h-11 w-11 place-items-center rounded-xl bg-sky-400/10 text-sky-400">
+          <Mail className="h-5 w-5" />
+        </span>
+        <div>
+          <h2 className="text-lg font-semibold text-white">Company email</h2>
+          <p className="text-sm text-ink-400">Shipment emails and contact-form messages.</p>
+        </div>
+      </div>
+
+      {status === null ? (
+        <Loader2 className="mt-6 h-5 w-5 animate-spin text-ink-400" />
+      ) : status.configured ? (
+        <>
+          <p className="mt-6 flex items-center gap-2 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-400">
+            <CheckCircle2 className="h-4 w-4 shrink-0" /> Connected. Emails are sent from <strong className="break-all">{status.mailbox}</strong>
+          </p>
+          <p className="mt-3 text-sm text-ink-400">Contact-form messages arrive in that inbox, and replying answers the customer directly.</p>
+          <button type="button" onClick={test} disabled={busy} className="btn-primary mt-6 w-full sm:w-auto">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+            {busy ? 'Sending...' : 'Send test email'}
+          </button>
+        </>
+      ) : (
+        <p className="mt-6 flex gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-300">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            Not connected yet. Add <code>SMTP_USER</code> and <code>SMTP_PASS</code> (your mailbox address and password) in Vercel, then redeploy. Until then,
+            emails use the backup service.
+          </span>
+        </p>
+      )}
+    </div>
   );
 }
 

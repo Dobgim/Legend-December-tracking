@@ -18,6 +18,7 @@ import {
   COOKIE_NAME,
 } from './auth.js';
 import { getDb } from './db.js';
+import { escapeHtml, isEmail, mailbox, mailConfigured, sendMail } from './mail.js';
 import { findShipment, listShipments, removeShipment, upsertShipment, ValidationError } from './shipments.js';
 
 const app = express();
@@ -146,6 +147,103 @@ app.delete('/api/shipments/:id', requireAdmin, wrap(async (req, res) => {
   const removed = await removeShipment(req.params.id);
   if (!removed) return res.status(404).json({ error: 'Shipment not found.' });
   res.json({ ok: true });
+}));
+
+// ---------- email (company mailbox over SMTP) ----------
+
+const notConfigured = (res) =>
+  res.status(503).json({ error: 'Company email is not set up yet.', code: 'mail_not_configured' });
+
+app.get('/api/email/status', requireAdmin, (_req, res) => {
+  res.json({ configured: mailConfigured(), mailbox: mailConfigured() ? mailbox() : null });
+});
+
+/** Admin: send shipment notifications (up to 5 recipients per request). */
+app.post('/api/email/send', requireAdmin, wrap(async (req, res) => {
+  if (!mailConfigured()) return notConfigured(res);
+  const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(0, 5) : [];
+  if (!messages.length) return res.status(400).json({ error: 'No messages to send.' });
+  const results = [];
+  for (const m of messages) {
+    const to = String(m?.to || '').trim();
+    if (!isEmail(to)) {
+      results.push({ to, success: false, reason: 'Invalid email address' });
+      continue;
+    }
+    try {
+      await sendMail({
+        to,
+        toName: String(m.toName || '').slice(0, 120),
+        subject: String(m.subject || '').slice(0, 200),
+        html: String(m.html || '').slice(0, 200_000),
+      });
+      results.push({ to, success: true });
+    } catch (err) {
+      results.push({ to, success: false, reason: err.message });
+    }
+  }
+  res.json({ results });
+}));
+
+/** Admin: send a test message to the company mailbox itself. */
+app.post('/api/email/test', requireAdmin, wrap(async (_req, res) => {
+  if (!mailConfigured()) return notConfigured(res);
+  try {
+    await sendMail({
+      to: mailbox(),
+      subject: 'Test email from your website',
+      html: '<p>This is a test from the Prestige Cargo Logistics admin dashboard.</p><p>Your website can send email from this mailbox.</p>',
+    });
+    res.json({ ok: true, mailbox: mailbox() });
+  } catch (err) {
+    res.status(502).json({ error: err.message });
+  }
+}));
+
+/** Public: contact form. Delivered to the company mailbox; replying answers the visitor. */
+app.post('/api/contact', wrap(async (req, res) => {
+  const b = req.body || {};
+  if (b.botcheck) return res.json({ ok: true }); // spam bot filled the hidden field
+  if (!mailConfigured()) return notConfigured(res);
+
+  const key = `contact:${req.ip || 'unknown'}`;
+  if (await isLocked(key)) return res.status(429).json({ error: 'Too many messages from your connection. Please try again later.' });
+
+  const field = (v, max) => String(v ?? '').trim().slice(0, max);
+  const first = field(b.first_name, 80);
+  const last = field(b.last_name, 80);
+  const email = field(b.email, 254);
+  const phone = field(b.phone, 40);
+  const topic = field(b.inquiry_type, 80);
+  const message = field(b.message, 5000);
+  if (!first || !isEmail(email) || !message) {
+    return res.status(400).json({ error: 'Please fill in your name, a valid email address and a message.' });
+  }
+  await recordFailure(key); // counts submissions: 5 per 15 minutes per connection
+
+  const row = (k, v) =>
+    `<tr><td style="padding:8px 12px;color:#6b7893;font-weight:600;width:140px;">${k}</td><td style="padding:8px 12px;color:#0c1322;">${escapeHtml(v || '--')}</td></tr>`;
+  const html = `<div style="font-family:Arial,sans-serif;max-width:600px;">
+    <h2 style="color:#0c1322;margin:0 0 12px;">New message from the website</h2>
+    <table style="border-collapse:collapse;width:100%;background:#faf8f4;border-radius:10px;">
+      ${row('Name', `${first} ${last}`.trim())}${row('Email', email)}${row('Phone', phone)}${row('Topic', topic)}
+    </table>
+    <p style="white-space:pre-wrap;color:#1c2740;line-height:1.6;margin-top:16px;">${escapeHtml(message)}</p>
+    <p style="color:#98a3b8;font-size:12px;margin-top:20px;">Reply to this email to answer ${escapeHtml(first)} directly.</p>
+  </div>`;
+
+  try {
+    await sendMail({
+      to: mailbox(),
+      subject: `Website enquiry${topic ? ` (${topic})` : ''}: ${first} ${last}`.trim(),
+      html,
+      replyTo: { name: `${first} ${last}`.trim(), address: email },
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('[contact]', err.message);
+    res.status(502).json({ error: 'Your message could not be sent. Please email or call us directly.' });
+  }
 }));
 
 // ---------- errors ----------

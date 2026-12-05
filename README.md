@@ -57,6 +57,24 @@ Changing `SESSION_SECRET` signs everyone out.
 Tables are created automatically on the first request. Check the API with
 `https://prestigecargologistics.com/api/health`.
 
+## Company email
+
+All email is sent from the company mailbox over SMTP by the Node.js server:
+shipment confirmations, updates and reminders go to customers, and contact-form
+messages arrive in the mailbox with Reply-To set to the visitor.
+
+Set these in Vercel (Settings → Environment Variables), then redeploy:
+
+| Variable    | Value                                          |
+| ----------- | ---------------------------------------------- |
+| `SMTP_USER` | `info@prestigecargologistics.com`              |
+| `SMTP_PASS` | the mailbox password                           |
+| `SMTP_HOST` | optional, default `smtp.hostinger.com`         |
+| `SMTP_PORT` | optional, default `465` (use `587` for STARTTLS) |
+
+Check it in the admin under **Settings → Company email → Send test email**.
+Until `SMTP_USER`/`SMTP_PASS` are set, the site falls back to Web3Forms.
+
 ## Moving old shipments
 
 Export the old `shipments` table to CSV (or JSON), then with the new
@@ -77,6 +95,10 @@ Old tracking IDs keep working, as do the map positions, invoices and payments.
 | POST   | `/api/auth/logout`      | admin  | Sign out                      |
 | GET    | `/api/auth/session`     | public | Is the admin signed in?       |
 | POST   | `/api/auth/password`    | admin  | Change the admin password     |
+| POST   | `/api/contact`          | public | Contact form → company inbox  |
+| POST   | `/api/email/send`       | admin  | Shipment emails               |
+| GET    | `/api/email/status`     | admin  | Is the mailbox connected?     |
+| POST   | `/api/email/test`       | admin  | Send a test to the mailbox    |
 | GET    | `/api/shipments`        | admin  | All shipments                 |
 | GET    | `/api/shipments/:id`    | admin  | One shipment                  |
 | PUT    | `/api/shipments/:id`    | admin  | Create or update              |

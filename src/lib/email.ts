@@ -1,4 +1,7 @@
-// Shipment email notifications via Web3Forms (https://web3forms.com).
+// Shipment notifications and contact-form messages.
+// Sent from the company mailbox through the site's API (/api/email, /api/contact).
+// Until the mailbox login (SMTP_USER / SMTP_PASS) is set on the server, the
+// previous Web3Forms service is used as a fallback so nothing is lost.
 import { ADMIN_EMAIL, SITE_DOMAIN, WEB3FORMS_ACCESS_KEY } from './config';
 import type { Shipment } from './types';
 
@@ -22,32 +25,56 @@ const esc = (v: unknown) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-async function send(toEmail: string, toName: string, subject: string, html: string) {
+type SendResult = { success: boolean; reason?: string };
+
+async function postJson(url: string, body: unknown, timeoutMs = 20000): Promise<{ status: number; data: Record<string, unknown> }> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch('https://api.web3forms.com/submit', {
+    const res = await fetch(url, {
       method: 'POST',
       signal: controller.signal,
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        access_key: WEB3FORMS_ACCESS_KEY,
-        email: toEmail,
-        to: toEmail,
-        name: toName,
-        subject,
-        message: html,
-        from_name: 'Prestige Cargo Logistics',
-        replyto: ADMIN_EMAIL,
-      }),
+      body: JSON.stringify(body),
     });
-    const data = (await res.json()) as { success: boolean; message?: string };
-    return data.success ? { success: true } : { success: false, reason: data.message };
+    return { status: res.status, data: (await res.json().catch(() => ({}))) as Record<string, unknown> };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Fallback used only while the company mailbox is not connected on the server. */
+async function sendViaWeb3Forms(toEmail: string, toName: string, subject: string, html: string): Promise<SendResult> {
+  if (!WEB3FORMS_ACCESS_KEY) return { success: false, reason: 'Company email is not set up yet' };
+  try {
+    const { data } = await postJson('https://api.web3forms.com/submit', {
+      access_key: WEB3FORMS_ACCESS_KEY,
+      email: toEmail,
+      to: toEmail,
+      name: toName,
+      subject,
+      message: html,
+      from_name: 'Prestige Cargo Logistics',
+      replyto: ADMIN_EMAIL,
+    });
+    return data.success ? { success: true } : { success: false, reason: String(data.message || 'Email failed') };
   } catch (err) {
     const e = err as Error;
     return { success: false, reason: e.name === 'AbortError' ? 'Email request timed out' : e.message || 'Network request failed' };
-  } finally {
-    clearTimeout(timer);
+  }
+}
+
+async function send(toEmail: string, toName: string, subject: string, html: string): Promise<SendResult> {
+  try {
+    const { status, data } = await postJson('/api/email/send', { messages: [{ to: toEmail, toName, subject, html }] });
+    if (status === 503 && data.code === 'mail_not_configured') return sendViaWeb3Forms(toEmail, toName, subject, html);
+    if (status !== 200) return { success: false, reason: String(data.error || `Email failed (${status})`) };
+    const r = (data.results as SendResult[] | undefined)?.[0];
+    return r ? { success: r.success, reason: r.reason } : { success: false, reason: 'No response from the email server' };
+  } catch (err) {
+    const e = err as Error;
+    return { success: false, reason: e.name === 'AbortError' ? 'Email request timed out' : e.message || 'Network request failed' };
   }
 }
 
@@ -195,6 +222,16 @@ export async function sendReceiverReminder(s: Shipment): Promise<EmailResult> {
 }
 
 export async function sendContactMessage(form: HTMLFormElement): Promise<boolean> {
+  const fields = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+  try {
+    const { status, data } = await postJson('/api/contact', fields);
+    if (status === 200) return true;
+    if (!(status === 503 && data.code === 'mail_not_configured')) return false;
+  } catch {
+    return false;
+  }
+  // Fallback while the company mailbox is not connected yet.
+  if (!WEB3FORMS_ACCESS_KEY) return false;
   const data = new FormData(form);
   data.append('access_key', WEB3FORMS_ACCESS_KEY);
   data.append('from_name', 'Prestige Cargo Logistics Website');
@@ -205,5 +242,22 @@ export async function sendContactMessage(form: HTMLFormElement): Promise<boolean
     return json.success;
   } catch {
     return false;
+  }
+}
+
+/** Admin: is the company mailbox connected, and which address is it? */
+export async function getEmailStatus(): Promise<{ configured: boolean; mailbox: string | null }> {
+  const res = await fetch('/api/email/status', { credentials: 'same-origin' });
+  if (!res.ok) throw new Error(`Status check failed (${res.status})`);
+  return res.json();
+}
+
+/** Admin: sends a test email to the company mailbox. Returns an error message or null. */
+export async function sendTestEmail(): Promise<string | null> {
+  try {
+    const { status, data } = await postJson('/api/email/test', {});
+    return status === 200 ? null : String(data.error || `Test failed (${status})`);
+  } catch (err) {
+    return (err as Error).message || 'Test failed';
   }
 }
