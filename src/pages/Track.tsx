@@ -170,6 +170,7 @@ function Receipt({ s }: { s: Shipment }) {
   const invoiceRef = useRef<HTMLDivElement>(null);
   const pct = STATUS_PCT[status] ?? 0;
   const stepIdx = PROGRESS_STEPS.indexOf(status as (typeof PROGRESS_STEPS)[number]);
+  const onHold = status === 'ON HOLD';
 
   return (
     <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="space-y-8">
@@ -195,19 +196,34 @@ function Receipt({ s }: { s: Shipment }) {
         <div className="border-t border-ink-100 px-6 py-6 sm:px-10">
           <div className="h-2.5 overflow-hidden rounded-full bg-ink-100">
             <motion.div
-              className="h-full rounded-full bg-linear-to-r from-signal-500 to-mint-400"
+              className={`h-full rounded-full bg-linear-to-r ${onHold ? 'from-signal-500 via-amber-400 to-red-500' : 'from-signal-500 to-mint-400'}`}
               initial={{ width: 0 }}
               animate={{ width: `${pct}%` }}
               transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
             />
           </div>
-          <div className="mt-3 grid grid-cols-5 gap-1 text-center text-[11px] sm:text-xs">
+          <div className="mt-3 grid grid-cols-6 gap-1 text-center text-[10px] leading-tight sm:text-xs">
             {PROGRESS_STEPS.map((st, i) => (
-              <span key={st} className={i <= stepIdx ? 'font-semibold text-ink-900' : 'text-ink-300'}>
+              <span
+                key={st}
+                className={
+                  onHold && i === stepIdx
+                    ? 'flex items-center justify-center gap-1 font-bold text-red-600'
+                    : i <= stepIdx && !(st === 'ON HOLD' && !onHold)
+                      ? 'font-semibold text-ink-900'
+                      : 'text-ink-300'
+                }
+              >
+                {onHold && i === stepIdx && <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-red-500" />}
                 {STATUS_LABEL[st]}
               </span>
             ))}
           </div>
+          {onHold && (
+            <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-center text-xs text-red-700 sm:text-sm">
+              This shipment is temporarily on hold. It will continue from where it stopped. Contact us if you have any questions.
+            </p>
+          )}
         </div>
       </div>
 
