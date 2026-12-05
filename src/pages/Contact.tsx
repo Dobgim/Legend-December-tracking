@@ -8,7 +8,7 @@ import { sendContactMessage } from '../lib/email';
 
 const CARDS = [
   { icon: MapPin, t: 'Global Headquarters', lines: ['123 Cargo Avenue, Global Port District', 'New York, NY 10001, USA'] },
-  { icon: Phone, t: 'Phone Support', lines: [`Main: ${CONTACT.phone}`, `Toll-Free: ${CONTACT.tollFree}`] },
+  { icon: Phone, t: 'Phone Support', lines: [CONTACT.phone, CONTACT.hours] },
   { icon: Mail, t: 'Email Us', lines: [CONTACT.email, 'Replies within 2 business hours'] },
   { icon: Clock, t: 'Working Hours', lines: ['Monday – Saturday: 8:00 AM – 8:00 PM', 'Sunday: Emergency dispatch only'] },
 ];
