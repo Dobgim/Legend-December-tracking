@@ -1,0 +1,15 @@
+// Starts the Node.js API (port 4000) and the Vite dev server together.
+import { spawn } from 'node:child_process';
+
+const procs = [
+  spawn(process.execPath, ['--watch-path=server', 'server/dev.js'], { stdio: 'inherit' }),
+  spawn('npx vite', { stdio: 'inherit', shell: true }),
+];
+
+const stop = () => {
+  for (const p of procs) p.kill();
+  process.exit();
+};
+process.on('SIGINT', stop);
+process.on('SIGTERM', stop);
+for (const p of procs) p.on('exit', (code) => code && stop());

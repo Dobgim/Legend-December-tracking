@@ -1,0 +1,86 @@
+# Prime Logistics Cargo
+
+Website and shipment-tracking system for **[primelogisticscargo.com](https://primelogisticscargo.com)**.
+
+- **Frontend:** React 19, TypeScript, Tailwind CSS v4 (Vite)
+- **Backend:** Node.js + Express API in `server/`, deployed as a Vercel serverless function (`api/index.js`)
+- **Database:** PostgreSQL (any provider, set via `DATABASE_URL`)
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env              # then fill in the admin values (see below)
+npm run dev                       # website http://localhost:5173, API http://localhost:4000
+```
+
+Without `DATABASE_URL`, local development uses a built-in embedded Postgres
+saved in `.data/` so you can work without installing a database.
+
+## Admin login
+
+The admin portal lives at the private path set by `ADMIN_PATH` in
+`src/lib/config.ts`. It is not linked from the public site.
+
+There is one admin account, configured on the server only:
+
+```bash
+npm run admin:set -- <username>             # generates a strong password
+npm run admin:set -- <username> "<password>" # or choose one (12+ characters)
+```
+
+Copy the printed `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` and `SESSION_SECRET`
+into `.env` and into Vercel. The password itself is never stored, only its
+scrypt hash. Sessions are signed HttpOnly cookies that last 12 hours. After 5
+wrong passwords from one IP address, login is locked for 15 minutes.
+
+To change the password later, run the command again and replace the values in
+Vercel, then redeploy. Changing `SESSION_SECRET` signs everyone out.
+
+## Deploy on Vercel
+
+1. Import the GitHub repository in Vercel. Framework preset: **Vite** (read from `vercel.json`).
+2. Create a database: Vercel → **Storage** → **Neon (Postgres)** → connect it to the
+   project. This adds `DATABASE_URL` automatically. Any other PostgreSQL works too.
+3. Add the environment variables `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`,
+   `VITE_WEB3FORMS_KEY`, `VITE_GOOGLE_MAPS_KEY`, `VITE_SMARTSUPP_KEY` and `VITE_ADMIN_PATH`
+   (see `.env.example`). No keys are stored in the repository.
+4. Deploy, then add the domain `primelogisticscargo.com` under **Settings → Domains**.
+
+Tables are created automatically on the first request. Check the API with
+`https://primelogisticscargo.com/api/health`.
+
+## Moving old shipments
+
+Export the old `shipments` table to CSV (or JSON), then with the new
+`DATABASE_URL` in `.env`:
+
+```bash
+npm run db:import -- shipments.csv
+```
+
+Old tracking IDs keep working, as do the map positions, invoices and payments.
+
+## API
+
+| Method | Path                    | Access | Purpose                       |
+| ------ | ----------------------- | ------ | ----------------------------- |
+| GET    | `/api/track/:id`        | public | Tracking lookup               |
+| POST   | `/api/auth/login`       | public | Admin sign in                 |
+| POST   | `/api/auth/logout`      | admin  | Sign out                      |
+| GET    | `/api/auth/session`     | public | Is the admin signed in?       |
+| GET    | `/api/shipments`        | admin  | All shipments                 |
+| GET    | `/api/shipments/:id`    | admin  | One shipment                  |
+| PUT    | `/api/shipments/:id`    | admin  | Create or update              |
+| DELETE | `/api/shipments/:id`    | admin  | Delete                        |
+| GET    | `/api/health`           | public | Database connectivity check   |
+
+## Where things live
+
+- `server/`: API (`app.js`), database (`db.js`), shipments (`shipments.js`), admin auth (`auth.js`)
+- `api/index.js`: Vercel entry point for the API
+- `scripts/`: dev runner, admin credential generator, data importer
+- `src/lib/config.ts`: brand name, domain, admin path, contact details, public browser keys
+- `src/lib/db.ts`: frontend calls to the API
+- `src/lib/email.ts`: shipment and contact-form emails (Web3Forms)
+- `src/data/content.ts`: services, testimonials and other site copy

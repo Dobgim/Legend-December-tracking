@@ -1,0 +1,172 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import 'tailwindcss';
+
+/*
+ * Prime Logistics Cargo theme: "Midnight Ink + Signal Orange".
+ * The default palette is reset so every colour is a plain hex value. That
+ * keeps the PDF receipt export (html2canvas) and all brand colours consistent.
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-ink-950: #070b14;
+  --color-ink-900: #0c1322;
+  --color-ink-800: #121b2e;
+  --color-ink-700: #1c2740;
+  --color-ink-600: #2a3756;
+  --color-ink-500: #45536f;
+  --color-ink-400: #6b7893;
+  --color-ink-300: #98a3b8;
+  --color-ink-200: #c7cedb;
+  --color-ink-100: #e4e8ef;
+  --color-ink-50: #f3f5f8;
+
+  --color-sand-50: #faf8f4;
+  --color-sand-100: #f3efe7;
+  --color-sand-200: #e7e0d2;
+
+  --color-signal-300: #ffb07a;
+  --color-signal-400: #ff8a3d;
+  --color-signal-500: #ff6a13;
+  --color-signal-600: #e5520a;
+  --color-signal-700: #b93f06;
+
+  --color-mint-300: #7ee8da;
+  --color-mint-400: #2dd4bf;
+  --color-mint-500: #14b8a6;
+  --color-mint-600: #0d9488;
+
+  --color-holly-400: #3fb877;
+  --color-holly-500: #1f9d5c;
+  --color-holly-600: #17804a;
+  --color-holly-800: #0d4a2c;
+  --color-berry-400: #f0475c;
+  --color-berry-500: #d7263d;
+  --color-gold-300: #ffe08a;
+  --color-gold-400: #f5c451;
+
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-green-400: #4ade80;
+  --color-green-500: #22c55e;
+  --color-green-600: #16a34a;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-violet-400: #a78bfa;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-dash: dash 2.4s linear infinite;
+  --animate-ping-slow: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+
+  --animate-twinkle: twinkle 1.6s ease-in-out infinite;
+  --animate-sway: sway 4s ease-in-out infinite;
+  --animate-glow: glow 2.4s ease-in-out infinite;
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; filter: brightness(1.2); }
+    50% { opacity: 0.35; filter: brightness(0.7); }
+  }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+  @keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 224, 138, 0.9)); transform: scale(1); }
+    50% { filter: drop-shadow(0 0 16px rgba(255, 224, 138, 1)); transform: scale(1.08); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes dash {
+    to { stroke-dashoffset: -40; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-sand-50 font-sans text-ink-900 antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+  ::selection {
+    @apply bg-signal-500 text-white;
+  }
+}
+
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+@utility eyebrow {
+  @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-signal-500;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-signal-500 text-white shadow-[0_10px_30px_-10px_rgba(255,106,19,0.7)] hover:-translate-y-0.5 hover:bg-signal-600;
+}
+@utility btn-ghost {
+  @apply btn border border-white/25 bg-white/5 text-white backdrop-blur hover:border-white/60 hover:bg-white/10;
+}
+@utility btn-dark {
+  @apply btn bg-ink-900 text-white hover:-translate-y-0.5 hover:bg-ink-700;
+}
+@utility field {
+  @apply w-full rounded-xl border border-ink-100 bg-white px-4 py-3 text-sm text-ink-900 outline-none transition placeholder:text-ink-300 focus:border-signal-500 focus:ring-4 focus:ring-signal-500/15;
+}
+@utility field-dark {
+  @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none transition placeholder:text-ink-400 focus:border-signal-500 focus:ring-4 focus:ring-signal-500/20;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-500;
+}
+@utility glass {
+  @apply border border-white/10 bg-ink-900/60 backdrop-blur-xl;
+}
+@utility grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
