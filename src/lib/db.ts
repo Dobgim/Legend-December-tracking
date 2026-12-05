@@ -100,3 +100,13 @@ export async function logoutAdmin() {
 export async function hasAdminSession(): Promise<boolean> {
   return (await api<{ authenticated: boolean }>('/auth/session')).authenticated;
 }
+
+/** Changes the admin password. Returns an error message, or null on success. */
+export async function changeAdminPassword(currentPassword: string, newPassword: string): Promise<string | null> {
+  try {
+    await api('/auth/password', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) });
+    return null;
+  } catch (err) {
+    return (err as Error).message;
+  }
+}

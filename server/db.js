@@ -38,6 +38,12 @@ CREATE TABLE IF NOT EXISTS shipments (
 CREATE UNIQUE INDEX IF NOT EXISTS shipments_id_lower_idx ON shipments (lower(id));
 CREATE INDEX IF NOT EXISTS shipments_created_at_idx ON shipments (created_at DESC);
 
+CREATE TABLE IF NOT EXISTS admin_settings (
+  key        TEXT PRIMARY KEY,
+  value      TEXT NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS login_attempts (
   key          TEXT PRIMARY KEY,
   failures     INTEGER NOT NULL DEFAULT 0,

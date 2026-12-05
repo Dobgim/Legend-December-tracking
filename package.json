@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "admin:set": "node scripts/set-admin.js",
-    "db:import": "node scripts/import-shipments.js"
+    "db:import": "node scripts/import-shipments.js",
+    "admin:reset-password": "node scripts/reset-admin-password.js"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

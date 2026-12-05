@@ -6,8 +6,10 @@ import {
   BarChart3,
   CheckCircle2,
   Eye,
+  EyeOff,
   Globe2,
   Info,
+  KeyRound,
   Loader2,
   LogOut,
   Menu,
@@ -22,7 +24,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { deleteShipment, generateTrackingId, getAdminShipment, getAllShipments, hasAdminSession, loginAdmin, logoutAdmin, saveShipment } from '../lib/db';
+import { changeAdminPassword, deleteShipment, generateTrackingId, getAdminShipment, getAllShipments, hasAdminSession, loginAdmin, logoutAdmin, saveShipment } from '../lib/db';
 import { notifyShipmentCreated, notifyShipmentUpdated, sendReceiverReminder, type EmailResult, type FieldChange } from '../lib/email';
 import { nextMovement } from '../lib/movement';
 import { STATUS_LABEL, statusClasses } from '../lib/status';
@@ -181,7 +183,7 @@ function Login({ onSuccess }: { onSuccess: () => void }) {
 }
 
 // ---------------- Dashboard ----------------
-type Tab = 'dashboard' | 'shipments';
+type Tab = 'dashboard' | 'shipments' | 'security';
 
 function Dashboard({ toast, onLogout }: { toast: (k: ToastKind, m: string) => void; onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>('dashboard');
@@ -325,6 +327,7 @@ function Dashboard({ toast, onLogout }: { toast: (k: ToastKind, m: string) => vo
         [
           { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
           { id: 'shipments', label: 'Shipments', icon: Package },
+          { id: 'security', label: 'Security', icon: KeyRound },
         ] as const
       ).map((n) => (
         <button
@@ -393,7 +396,9 @@ function Dashboard({ toast, onLogout }: { toast: (k: ToastKind, m: string) => vo
             <button type="button" onClick={() => setDrawer(true)} className="grid h-10 w-10 place-items-center rounded-xl bg-white/5 lg:hidden" aria-label="Open menu">
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="text-lg font-semibold text-white sm:text-xl">{tab === 'dashboard' ? 'Dashboard overview' : 'All shipments'}</h1>
+            <h1 className="text-lg font-semibold text-white sm:text-xl">
+              {tab === 'dashboard' ? 'Dashboard overview' : tab === 'shipments' ? 'All shipments' : 'Account security'}
+            </h1>
           </div>
           <div className="flex items-center gap-3 text-sm">
             <span className="hidden text-ink-300 sm:inline">Admin</span>
@@ -402,6 +407,11 @@ function Dashboard({ toast, onLogout }: { toast: (k: ToastKind, m: string) => vo
           {FESTIVE && <StringLights className="absolute inset-x-0 -bottom-6" />}
         </header>
 
+        {tab === 'security' ? (
+          <div className="p-5 sm:p-8">
+            <ChangePassword toast={toast} />
+          </div>
+        ) : (
         <div className="space-y-8 p-5 sm:p-8">
           {tab === 'dashboard' && (
             <div className="grid gap-5 sm:grid-cols-3">
@@ -442,12 +452,124 @@ function Dashboard({ toast, onLogout }: { toast: (k: ToastKind, m: string) => vo
             onRemind={remind}
           />
         </div>
+        )}
       </main>
 
       <AnimatePresence>
         {editing && <ShipmentForm key={editing.shipment.id} initial={editing.shipment} isNew={editing.isNew} onCancel={() => setEditing(null)} onSave={save} />}
       </AnimatePresence>
     </div>
+  );
+}
+
+// ---------- Change password ----------
+function PasswordField({
+  label,
+  value,
+  onChange,
+  autoComplete,
+  show,
+  onToggle,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  autoComplete: string;
+  show: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <label className="block">
+      <span className="label !text-ink-300">{label}</span>
+      <span className="relative block">
+        <input
+          type={show ? 'text' : 'password'}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required
+          autoComplete={autoComplete}
+          className="field-dark pr-12"
+        />
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={show ? 'Hide passwords' : 'Show passwords'}
+          className="absolute inset-y-0 right-0 grid w-12 place-items-center text-ink-400 transition hover:text-white"
+        >
+          {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+        </button>
+      </span>
+    </label>
+  );
+}
+
+function ChangePassword({ toast }: { toast: (k: ToastKind, m: string) => void }) {
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const MIN = 10;
+  const checks = [
+    { ok: next.length >= MIN, text: `At least ${MIN} characters` },
+    { ok: next.length > 0 && next === confirm, text: 'Both new passwords match' },
+    { ok: next.length > 0 && next !== current, text: 'Different from the current password' },
+  ];
+  const ready = current.length > 0 && checks.every((c) => c.ok);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!ready) return;
+    setBusy(true);
+    setError('');
+    const err = await changeAdminPassword(current, next);
+    setBusy(false);
+    if (err) {
+      setError(err);
+      return;
+    }
+    setCurrent('');
+    setNext('');
+    setConfirm('');
+    toast('success', 'Password changed. Use the new password next time you sign in. Other devices have been signed out.');
+  }
+
+  return (
+    <form onSubmit={submit} className="max-w-xl rounded-2xl border border-white/10 bg-ink-900 p-6 sm:p-8">
+      <div className="flex items-center gap-3">
+        <span className="grid h-11 w-11 place-items-center rounded-xl bg-signal-500/15 text-signal-400">
+          <KeyRound className="h-5 w-5" />
+        </span>
+        <div>
+          <h2 className="text-lg font-semibold text-white">Change password</h2>
+          <p className="text-sm text-ink-400">You stay signed in here. Any other device is signed out.</p>
+        </div>
+      </div>
+
+      {error && <p className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{error}</p>}
+
+      <div className="mt-6 space-y-4">
+        <PasswordField label="Current password" value={current} onChange={setCurrent} autoComplete="current-password" show={show} onToggle={() => setShow(!show)} />
+        <PasswordField label="New password" value={next} onChange={setNext} autoComplete="new-password" show={show} onToggle={() => setShow(!show)} />
+        <PasswordField label="Confirm new password" value={confirm} onChange={setConfirm} autoComplete="new-password" show={show} onToggle={() => setShow(!show)} />
+      </div>
+
+      <ul className="mt-4 space-y-1.5 text-sm">
+        {checks.map((c) => (
+          <li key={c.text} className={`flex items-center gap-2 ${c.ok ? 'text-green-400' : 'text-ink-400'}`}>
+            {c.ok ? <CheckCircle2 className="h-4 w-4" /> : <span className="grid h-4 w-4 place-items-center"><span className="h-1.5 w-1.5 rounded-full bg-current" /></span>}
+            {c.text}
+          </li>
+        ))}
+      </ul>
+
+      <button type="submit" disabled={!ready || busy} className="btn-primary mt-6 w-full disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+        {busy ? 'Saving...' : 'Update password'}
+      </button>
+    </form>
   );
 }
 

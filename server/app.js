@@ -3,16 +3,18 @@
 
 import express from 'express';
 import {
+  changePassword,
   checkCredentials,
   clearCookie,
   clearFailures,
   createSession,
   getCookie,
   isLocked,
-  readSession,
+  passwordProblem,
   recordFailure,
   requireAdmin,
   sessionCookie,
+  validSession,
   COOKIE_NAME,
 } from './auth.js';
 import { getDb } from './db.js';
@@ -90,10 +92,33 @@ app.post('/api/auth/logout', (req, res) => {
   res.json({ ok: true });
 });
 
-app.get('/api/auth/session', (req, res) => {
-  const session = readSession(getCookie(req, COOKIE_NAME));
+app.get('/api/auth/session', wrap(async (req, res) => {
+  const session = await validSession(getCookie(req, COOKIE_NAME));
   res.json({ authenticated: Boolean(session), user: session?.sub ?? null });
-});
+}));
+
+app.post('/api/auth/password', requireAdmin, wrap(async (req, res) => {
+  const key = `pw:${req.ip || 'unknown'}`;
+  const lockedUntil = await isLocked(key);
+  if (lockedUntil) {
+    const minutes = Math.max(1, Math.ceil((lockedUntil.getTime() - Date.now()) / 60000));
+    return res.status(429).json({ error: `Too many wrong attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.` });
+  }
+  const { currentPassword, newPassword } = req.body || {};
+  if (!(await checkCredentials(req.admin.sub, currentPassword))) {
+    await recordFailure(key);
+    return res.status(400).json({ error: 'Your current password is incorrect.' });
+  }
+  await clearFailures(key);
+  const problem = passwordProblem(newPassword);
+  if (problem) return res.status(400).json({ error: problem });
+  if (newPassword === currentPassword) return res.status(400).json({ error: 'The new password must be different from the current one.' });
+
+  await changePassword(newPassword);
+  // Other devices are signed out; this one gets a fresh session.
+  res.set('Set-Cookie', sessionCookie(createSession(req.admin.sub), req));
+  res.json({ ok: true });
+}));
 
 // ---------- admin shipments ----------
 

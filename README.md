@@ -34,8 +34,15 @@ into `.env` and into Vercel. The password itself is never stored, only its
 scrypt hash. Sessions are signed HttpOnly cookies that last 12 hours. After 5
 wrong passwords from one IP address, login is locked for 15 minutes.
 
-To change the password later, run the command again and replace the values in
-Vercel, then redeploy. Changing `SESSION_SECRET` signs everyone out.
+**Changing the password:** sign in and open **Security** in the admin sidebar.
+Enter the current password and the new one (10+ characters). The new password
+is stored hashed in the database and takes effect immediately; every other
+signed-in device is signed out. No redeploy is needed.
+
+**Forgot the password?** Put the live `DATABASE_URL` in `.env` and run
+`npm run admin:reset-password`. Login then falls back to the password behind
+`ADMIN_PASSWORD_HASH` in Vercel (create a new one with `npm run admin:set`).
+Changing `SESSION_SECRET` signs everyone out.
 
 ## Deploy on Vercel
 
@@ -69,6 +76,7 @@ Old tracking IDs keep working, as do the map positions, invoices and payments.
 | POST   | `/api/auth/login`       | public | Admin sign in                 |
 | POST   | `/api/auth/logout`      | admin  | Sign out                      |
 | GET    | `/api/auth/session`     | public | Is the admin signed in?       |
+| POST   | `/api/auth/password`    | admin  | Change the admin password     |
 | GET    | `/api/shipments`        | admin  | All shipments                 |
 | GET    | `/api/shipments/:id`    | admin  | One shipment                  |
 | PUT    | `/api/shipments/:id`    | admin  | Create or update              |

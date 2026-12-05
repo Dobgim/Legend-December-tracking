@@ -49,15 +49,60 @@ function safeEqual(a, b) {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-/** Checks a username/password pair against ADMIN_USERNAME / ADMIN_PASSWORD_HASH. */
+// ---------- stored admin password ----------
+//
+// The password set from the admin dashboard is stored (hashed) in the
+// admin_settings table. Until it is changed there, ADMIN_PASSWORD_HASH from the
+// environment is used. `npm run admin:reset-password` removes the stored one.
+
+export const MIN_PASSWORD_LENGTH = 10;
+
+async function getSetting(key) {
+  const { rows } = await query('SELECT value FROM admin_settings WHERE key = $1', [key]);
+  return rows[0]?.value ?? null;
+}
+
+async function setSetting(key, value) {
+  await query(
+    `INSERT INTO admin_settings (key, value, updated_at) VALUES ($1, $2, now())
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
+    [key, value],
+  );
+}
+
+function adminUser() {
+  return (process.env.ADMIN_USERNAME || '').trim().toLowerCase();
+}
+
+async function currentPasswordHash() {
+  return (await getSetting('password_hash')) || process.env.ADMIN_PASSWORD_HASH || '';
+}
+
+/** Checks a username/password pair against ADMIN_USERNAME and the current password. */
 export async function checkCredentials(username, password) {
-  const expectedUser = (process.env.ADMIN_USERNAME || '').trim().toLowerCase();
-  const hash = process.env.ADMIN_PASSWORD_HASH || '';
+  const expectedUser = adminUser();
+  const hash = await currentPasswordHash();
   if (!expectedUser || !hash) throw new Error('Admin login is not configured (ADMIN_USERNAME / ADMIN_PASSWORD_HASH).');
   // Always run the hash check so timing does not reveal whether the username was right.
   const passOk = await verifyPassword(String(password || ''), hash);
   const userOk = safeEqual(String(username || '').trim().toLowerCase(), expectedUser);
   return passOk && userOk;
+}
+
+/** Validates a proposed new password. Returns an error message or null. */
+export function passwordProblem(password) {
+  if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+    return `The new password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+  }
+  if (password.length > 200) return 'The new password is too long (200 characters at most).';
+  if (password.trim() !== password) return 'The new password cannot start or end with a space.';
+  return null;
+}
+
+/** Stores a new password and signs out every other session. */
+export async function changePassword(newPassword) {
+  await setSetting('password_hash', await hashPassword(newPassword));
+  await setSetting('sessions_valid_from', String(Date.now()));
 }
 
 // ---------- sessions ----------
@@ -67,12 +112,14 @@ function sign(data) {
 }
 
 export function createSession(username) {
+  const now = Date.now();
   const payload = Buffer.from(
-    JSON.stringify({ sub: username, exp: Date.now() + SESSION_HOURS * 3600_000, n: randomBytes(8).toString('hex') }),
+    JSON.stringify({ sub: username, iat: now, exp: now + SESSION_HOURS * 3600_000, n: randomBytes(8).toString('hex') }),
   ).toString('base64url');
   return `${payload}.${sign(payload)}`;
 }
 
+/** Checks the cookie's signature, expiry and username (no database access). */
 export function readSession(token) {
   if (!token || typeof token !== 'string') return null;
   const [payload, sig] = token.split('.');
@@ -80,12 +127,20 @@ export function readSession(token) {
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString());
     if (typeof data.exp !== 'number' || data.exp < Date.now()) return null;
-    const expectedUser = (process.env.ADMIN_USERNAME || '').trim().toLowerCase();
-    if (data.sub !== expectedUser) return null; // username changed: old sessions end
+    if (data.sub !== adminUser()) return null; // username changed: old sessions end
     return data;
   } catch {
     return null;
   }
+}
+
+/** Full check: also rejects sessions started before the last password change. */
+export async function validSession(token) {
+  const data = readSession(token);
+  if (!data) return null;
+  const validFrom = Number(await getSetting('sessions_valid_from')) || 0;
+  if (typeof data.iat !== 'number' || data.iat < validFrom) return null;
+  return data;
 }
 
 export function sessionCookie(token, req) {
@@ -107,9 +162,9 @@ export function getCookie(req, name) {
 }
 
 /** Express middleware: only signed-in admins get past. */
-export function requireAdmin(req, res, next) {
+export async function requireAdmin(req, res, next) {
   try {
-    const session = readSession(getCookie(req, COOKIE_NAME));
+    const session = await validSession(getCookie(req, COOKIE_NAME));
     if (!session) return res.status(401).json({ error: 'Please sign in again.' });
     req.admin = session;
     next();
