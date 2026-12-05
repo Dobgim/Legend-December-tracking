@@ -54,11 +54,39 @@ function sslOption(url) {
   return { rejectUnauthorized: false };
 }
 
+const isPostgresUrl = (v) => typeof v === 'string' && /^postgres(ql)?:\/\//i.test(v.trim());
+
+/**
+ * Finds the database connection string. Vercel's Neon/Postgres integrations
+ * may name it DATABASE_URL, POSTGRES_URL, or add a custom prefix such as
+ * STORAGE_DATABASE_URL, so all of those are accepted.
+ */
+export function findDatabaseUrl(env = process.env) {
+  const preferred = ['DATABASE_URL', 'POSTGRES_URL', 'NEON_DATABASE_URL', 'POSTGRES_PRISMA_URL', 'DATABASE_URL_UNPOOLED', 'POSTGRES_URL_NON_POOLING'];
+  for (const key of preferred) if (isPostgresUrl(env[key])) return env[key].trim();
+  for (const [key, value] of Object.entries(env)) {
+    if (/(DATABASE_URL|POSTGRES_URL)(_UNPOOLED|_NON_POOLING)?$/.test(key) && isPostgresUrl(value)) return value.trim();
+  }
+  return null;
+}
+
+/** pg handles TLS through the `ssl` option; drop URL flags that would override it. */
+function cleanUrl(url) {
+  try {
+    const u = new URL(url);
+    u.searchParams.delete('sslmode');
+    u.searchParams.delete('channel_binding');
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
 async function connect() {
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const url = findDatabaseUrl();
   if (url) {
     const pool = new pg.Pool({
-      connectionString: url,
+      connectionString: cleanUrl(url),
       ssl: sslOption(url),
       max: 3,
       idleTimeoutMillis: 10_000,
@@ -69,7 +97,9 @@ async function connect() {
   }
 
   if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
-    throw new Error('DATABASE_URL is not set. Add your PostgreSQL connection string in the Vercel project settings.');
+    throw new Error(
+      'DATABASE_URL is not set. In Vercel, open Storage, connect a Neon Postgres database to this project (Production), then redeploy.',
+    );
   }
 
   // Local development fallback: embedded Postgres saved on disk.
