@@ -91,6 +91,10 @@ Old tracking IDs keep working, as do the map positions, invoices and payments.
 | Method | Path                    | Access | Purpose                       |
 | ------ | ----------------------- | ------ | ----------------------------- |
 | GET    | `/api/track/:id`        | public | Tracking lookup               |
+| POST   | `/api/customer/signup`  | public | Create a customer account      |
+| POST   | `/api/customer/login`   | public | Customer sign in               |
+| POST   | `/api/customer/logout`  | public | Customer sign out               |
+| GET    | `/api/customer/session` | public | Check the customer session     |
 | POST   | `/api/auth/login`       | public | Admin sign in                 |
 | POST   | `/api/auth/logout`      | admin  | Sign out                      |
 | GET    | `/api/auth/session`     | public | Is the admin signed in?       |
@@ -104,6 +108,11 @@ Old tracking IDs keep working, as do the map positions, invoices and payments.
 | PUT    | `/api/shipments/:id`    | admin  | Create or update              |
 | DELETE | `/api/shipments/:id`    | admin  | Delete                        |
 | GET    | `/api/health`           | public | Database connectivity check   |
+
+Customer passwords are stored as scrypt hashes, never as plaintext. Successful
+signups and logins receive a separate signed, HttpOnly customer cookie. Insurance
+information on the site is enquiry-only; online insurance payments are not
+available until a payment processor and approved policy details are configured.
 
 ## Where things live
 

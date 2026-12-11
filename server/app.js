@@ -1,20 +1,28 @@
 // Prestige Cargo Logistics API (Express). Runs as a Vercel serverless function
 // through api/index.js, and as a normal Node server locally (server/dev.js).
 
+import { randomUUID } from 'node:crypto';
 import express from 'express';
 import {
+  clearCustomerCookie,
   changePassword,
   checkCredentials,
   clearCookie,
   clearFailures,
+  createCustomerSession,
   createSession,
+  customerSessionCookie,
+  CUSTOMER_COOKIE_NAME,
   getCookie,
+  hashPassword,
   isLocked,
   passwordProblem,
   recordFailure,
   requireAdmin,
   sessionCookie,
   validSession,
+  validCustomerSession,
+  verifyPassword,
   COOKIE_NAME,
 } from './auth.js';
 import { getDb } from './db.js';
@@ -65,6 +73,87 @@ app.get('/api/track/:id', wrap(async (req, res) => {
   delete shipment.createdAt;
   delete shipment.updatedAt;
   res.json({ shipment });
+}));
+
+// ---------- customer accounts ----------
+
+app.post('/api/customer/signup', wrap(async (req, res) => {
+  const key = `customer-signup:${req.ip || 'unknown'}`;
+  const lockedUntil = await isLocked(key);
+  if (lockedUntil) {
+    const minutes = Math.max(1, Math.ceil((lockedUntil.getTime() - Date.now()) / 60000));
+    return res.status(429).json({ error: `Too many signup attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.` });
+  }
+  await recordFailure(key);
+
+  const fullName = typeof req.body?.fullName === 'string' ? req.body.fullName.trim() : '';
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = req.body?.password;
+  if (!fullName || fullName.length > 120 || !isEmail(email)) {
+    return res.status(400).json({ error: 'Enter your name and a valid email address.' });
+  }
+  const problem = passwordProblem(password);
+  if (problem) return res.status(400).json({ error: problem.replace('The new password', 'Your password') });
+
+  const id = randomUUID();
+  const session = createCustomerSession(id);
+  const passwordHash = await hashPassword(password);
+  const db = await getDb();
+  const { rows } = await db.query(
+    `INSERT INTO customers (id, full_name, email, password_hash)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (email) DO NOTHING
+     RETURNING id, full_name AS "fullName", email`,
+    [id, fullName, email, passwordHash],
+  );
+  const customer = rows[0];
+  if (!customer) return res.status(409).json({ error: 'An account with this email already exists. Please sign in instead.' });
+
+  res.set('Set-Cookie', customerSessionCookie(session, req));
+  res.status(201).json({ ok: true, user: customer });
+}));
+
+app.post('/api/customer/login', wrap(async (req, res) => {
+  const key = `customer-login:${req.ip || 'unknown'}`;
+  const lockedUntil = await isLocked(key);
+  if (lockedUntil) {
+    const minutes = Math.max(1, Math.ceil((lockedUntil.getTime() - Date.now()) / 60000));
+    return res.status(429).json({ error: `Too many failed attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.` });
+  }
+
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const db = await getDb();
+  const { rows } = await db.query(
+    'SELECT id, full_name AS "fullName", email, password_hash FROM customers WHERE email = $1',
+    [email],
+  );
+  const customer = rows[0];
+  if (password.length > 200) {
+    await recordFailure(key);
+    return res.status(401).json({ error: 'Invalid email or password.' });
+  }
+  let passOk = false;
+  if (customer) passOk = await verifyPassword(password, customer.password_hash);
+  else await hashPassword(password || 'invalid-password');
+  if (!customer || !passOk) {
+    await recordFailure(key);
+    return res.status(401).json({ error: 'Invalid email or password.' });
+  }
+
+  await clearFailures(key);
+  res.set('Set-Cookie', customerSessionCookie(createCustomerSession(customer.id), req));
+  res.json({ ok: true, user: { id: customer.id, fullName: customer.fullName, email: customer.email } });
+}));
+
+app.post('/api/customer/logout', (req, res) => {
+  res.set('Set-Cookie', clearCustomerCookie());
+  res.json({ ok: true });
+});
+
+app.get('/api/customer/session', wrap(async (req, res) => {
+  const user = await validCustomerSession(getCookie(req, CUSTOMER_COOKIE_NAME));
+  res.json({ authenticated: Boolean(user), user });
 }));
 
 // ---------- admin auth ----------

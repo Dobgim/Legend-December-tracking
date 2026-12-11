@@ -41,7 +41,7 @@ export const SERVICES: Service[] = [
       'Express same-day and next-day delivery options',
       'Partnerships with 50+ major international airlines',
       'Real-time flight tracking and notifications',
-      'Full cargo insurance included',
+      'Ask our team about insurance options and applicable terms',
     ],
     image: '/images/air-freight.webp',
     icon: Plane,
@@ -131,16 +131,16 @@ export const FEATURES: { icon: LucideIcon; label: string }[] = [
   { icon: Leaf, label: 'Eco-Friendly Solutions' },
   { icon: Globe2, label: '180+ Countries Served' },
   { icon: Radar, label: 'Real-Time Tracking' },
-  { icon: Lock, label: 'Fully Insured Shipments' },
+  { icon: Lock, label: 'Insurance enquiries handled by our team' },
 ];
 
 export const WHY: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Globe2, title: 'Global Network', text: 'Strategic hubs on every major continent and partners in 180+ countries for seamless last-mile delivery.' },
   { icon: Radar, title: 'Live Tracking', text: 'Follow your shipment on a live map with precise status updates sent straight to your inbox.' },
-  { icon: Lock, title: 'Secure Handling', text: 'Full insurance coverage and certified packaging for fragile and high-value goods.' },
+  { icon: Lock, title: 'Insurance Guidance', text: 'Ask our team about coverage options, eligibility, and applicable policy terms for your cargo.' },
   { icon: Rocket, title: 'Express Delivery', text: 'Priority handling and dedicated couriers when your cargo simply has to arrive on time.' },
   { icon: Headset, title: '24/7 Support', text: 'A multilingual support team available around the clock for every question and update.' },
-  { icon: BadgeCheck, title: 'Certified & Insured', text: 'ISO 9001 certified processes and IATA-approved partners on every route we run.' },
+  { icon: BadgeCheck, title: 'Insurance Enquiries', text: 'Our team can provide information about insurance options and the terms that apply to your shipment.' },
 ];
 
 export const STATS = [

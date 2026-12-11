@@ -34,6 +34,39 @@ async function api<T>(path: string, init: RequestInit = {}, timeoutMs = 12000): 
 
 const enc = encodeURIComponent;
 
+export interface CustomerUser {
+  id: string;
+  fullName: string;
+  email: string;
+}
+
+export async function registerCustomer(fullName: string, email: string, password: string): Promise<CustomerUser> {
+  return (
+    await api<{ user: CustomerUser }>('/customer/signup', {
+      method: 'POST',
+      body: JSON.stringify({ fullName, email, password }),
+    })
+  ).user;
+}
+
+export async function loginCustomer(email: string, password: string): Promise<CustomerUser> {
+  return (
+    await api<{ user: CustomerUser }>('/customer/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    })
+  ).user;
+}
+
+export async function getCustomerSession(): Promise<CustomerUser | null> {
+  const session = await api<{ authenticated: boolean; user: CustomerUser | null }>('/customer/session');
+  return session.authenticated ? session.user : null;
+}
+
+export async function logoutCustomer(): Promise<void> {
+  await api('/customer/logout', { method: 'POST', body: '{}' });
+}
+
 export async function getAllShipments(): Promise<Shipment[]> {
   return (await api<{ shipments: Shipment[] }>('/shipments')).shipments;
 }

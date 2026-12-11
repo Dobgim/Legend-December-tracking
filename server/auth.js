@@ -9,6 +9,7 @@ import { query } from './db.js';
 const scrypt = promisify(scryptCb);
 
 export const COOKIE_NAME = 'pcl_admin_session';
+export const CUSTOMER_COOKIE_NAME = 'pcl_customer_session';
 const SESSION_HOURS = 12;
 const MAX_FAILURES = 5;
 const WINDOW_MINUTES = 15;
@@ -119,6 +120,34 @@ export function createSession(username) {
   return `${payload}.${sign(payload)}`;
 }
 
+export function createCustomerSession(customerId) {
+  const now = Date.now();
+  const payload = Buffer.from(
+    JSON.stringify({ sub: customerId, iat: now, exp: now + SESSION_HOURS * 3600_000, n: randomBytes(8).toString('hex') }),
+  ).toString('base64url');
+  return `${payload}.${sign(payload)}`;
+}
+
+function readCustomerSession(token) {
+  if (!token || typeof token !== 'string') return null;
+  const [payload, sig] = token.split('.');
+  if (!payload || !sig || !safeEqual(sig, sign(payload))) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    if (typeof data.exp !== 'number' || data.exp < Date.now() || typeof data.sub !== 'string') return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export async function validCustomerSession(token) {
+  const data = readCustomerSession(token);
+  if (!data) return null;
+  const { rows } = await query('SELECT id, full_name AS "fullName", email FROM customers WHERE id = $1', [data.sub]);
+  return rows[0] ?? null;
+}
+
 /** Checks the cookie's signature, expiry and username (no database access). */
 export function readSession(token) {
   if (!token || typeof token !== 'string') return null;
@@ -150,6 +179,15 @@ export function sessionCookie(token, req) {
 
 export function clearCookie() {
   return `${COOKIE_NAME}=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0`;
+}
+
+export function customerSessionCookie(token, req) {
+  const secure = req.secure || req.headers['x-forwarded-proto'] === 'https' || process.env.VERCEL ? '; Secure' : '';
+  return `${CUSTOMER_COOKIE_NAME}=${token}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${SESSION_HOURS * 3600}${secure}`;
+}
+
+export function clearCustomerCookie() {
+  return `${CUSTOMER_COOKIE_NAME}=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0`;
 }
 
 export function getCookie(req, name) {

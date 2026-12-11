@@ -50,6 +50,14 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   window_start TIMESTAMPTZ NOT NULL DEFAULT now(),
   locked_until TIMESTAMPTZ
 );
+
+CREATE TABLE IF NOT EXISTS customers (
+  id            TEXT PRIMARY KEY,
+  full_name     TEXT NOT NULL,
+  email         TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 `;
 
 /** @type {Promise<{ query: (text: string, params?: unknown[]) => Promise<{ rows: any[] }> }> | null} */

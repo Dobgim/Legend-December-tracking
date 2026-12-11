@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { BadgeCheck, Gem, HeartHandshake, Lightbulb, Scale, Sprout } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Gem, HeartHandshake, Lightbulb, Scale, ShieldCheck, Sprout } from 'lucide-react';
+import { Link } from 'react-router';
 import { PageHero } from '../components/PageHero';
 import { SectionHeading } from '../components/SectionHeading';
 import { CountUp, Reveal, Stagger, StaggerItem } from '../components/motion';
@@ -10,7 +11,7 @@ const CREDENTIALS = [
   'IATA Approved Partner',
   '24/7 Customer Support',
   'Real-Time GPS Tracking',
-  'Fully Insured Shipments',
+  'Insurance enquiries handled by our team',
   'Eco-Friendly Fleet',
 ];
 
@@ -119,6 +120,32 @@ export default function About() {
               </StaggerItem>
             ))}
           </Stagger>
+        </div>
+      </section>
+
+      <section className="bg-sand-50 py-20 sm:py-28">
+        <div className="container-x">
+          <div className="grid gap-8 rounded-3xl border border-sand-200 bg-white p-7 shadow-sm sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+            <div>
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-signal-500/10 text-signal-600">
+                <ShieldCheck className="h-7 w-7" />
+              </span>
+              <p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-signal-600">Insurance Department</p>
+              <h2 className="mt-2 text-3xl font-bold">Coverage guidance for your cargo</h2>
+            </div>
+            <div>
+              <p className="leading-relaxed text-ink-500">
+                Contact our team to discuss whether insurance may be available for your shipment and to request the applicable policy terms and price. Coverage, eligibility, exclusions, and premiums depend on the shipment and must be confirmed in writing before purchase.
+              </p>
+              <p className="mt-4 leading-relaxed text-ink-500">
+                Need to check a restricted item or destination? Shipping rules vary by route and can change, so ask our team for current, verified guidance before sending cargo.
+              </p>
+              <p className="mt-3 text-sm text-ink-400">Insurance cannot be purchased or paid for on this website yet.</p>
+              <Link to="/contact" className="btn-primary mt-6">
+                Contact the department <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 

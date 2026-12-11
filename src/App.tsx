@@ -11,6 +11,7 @@ const loadContact = () => import('./pages/Contact');
 const loadTrack = () => import('./pages/Track');
 const loadAdmin = () => import('./pages/Admin');
 const loadNews = () => import('./pages/News');
+const loadAccount = () => import('./pages/Account');
 
 const About = lazy(loadAbout);
 const Services = lazy(loadServices);
@@ -18,6 +19,7 @@ const Contact = lazy(loadContact);
 const Track = lazy(loadTrack);
 const Admin = lazy(loadAdmin);
 const News = lazy(loadNews);
+const Account = lazy(loadAccount);
 const NewsArticle = lazy(() => loadNews().then((m) => ({ default: m.NewsArticlePage })));
 
 /** After the first page has shown, quietly fetch the other pages so links open instantly. */
@@ -39,6 +41,7 @@ const TITLES: Record<string, string> = {
   '/services': 'Our Services – Prestige Cargo Logistics',
   '/contact': 'Contact Us – Prestige Cargo Logistics',
   '/track': 'Track Your Shipment – Prestige Cargo Logistics',
+  '/account': 'Customer Account – Prestige Cargo Logistics',
   '/news': 'News & Updates – Prestige Cargo Logistics',
   [ADMIN_PATH]: 'Admin Portal – Prestige Cargo Logistics',
 };
@@ -107,6 +110,7 @@ export function App() {
             <Route path="services" element={<Services />} />
             <Route path="contact" element={<Contact />} />
             <Route path="track" element={<Track />} />
+            <Route path="account" element={<Account />} />
             <Route path="news" element={<News />} />
             <Route path="news/:slug" element={<NewsArticle />} />
             <Route path="*" element={<NotFound />} />

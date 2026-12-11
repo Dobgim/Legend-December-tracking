@@ -77,6 +77,9 @@ export function Navbar() {
           <Link to="/track" className="btn-primary ml-3 !py-2.5">
             <PackageSearch className="h-4 w-4" /> Track Package
           </Link>
+          <Link to="/account" className="ml-2 rounded-full border border-white/25 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-signal-400 hover:text-signal-400">
+            Sign up
+          </Link>
         </nav>
 
         <button
@@ -100,7 +103,7 @@ export function Navbar() {
             className="overflow-hidden border-t border-white/10 bg-ink-950/95 backdrop-blur-xl lg:hidden"
           >
             <div className="container-x flex flex-col gap-1 py-4">
-              {[...LINKS, { to: '/track', label: 'Track Package' }].map((l, i) => (
+              {[...LINKS, { to: '/track', label: 'Track Package' }, { to: '/account', label: 'Sign up / Sign in' }].map((l, i) => (
                 <motion.div key={l.to} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
                   <NavLink
                     to={l.to}
