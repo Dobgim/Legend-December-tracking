@@ -242,7 +242,7 @@ app.post('/api/contact', wrap(async (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     console.error('[contact]', err.message);
-    res.status(502).json({ error: 'Your message could not be sent. Please email or call us directly.' });
+    res.status(502).json({ error: 'Your message could not be sent. Please email us directly or use the live chat.' });
   }
 }));
 

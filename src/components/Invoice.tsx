@@ -83,7 +83,7 @@ export const Invoice = forwardRef<HTMLDivElement, { s: Shipment }>(function Invo
             <p className="text-xs uppercase tracking-[0.25em] text-[#ff8a3d]">Global Logistics</p>
             <p className="mt-2 text-xs text-[#98a3b8]">{CONTACT.address}</p>
             <p className="text-xs text-[#98a3b8]">
-              {CONTACT.phone} · {CONTACT.email}
+              {CONTACT.email}
             </p>
           </div>
         </div>

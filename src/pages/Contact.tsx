@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Clock, Loader2, Mail, MapPin, Phone, Send, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Loader2, Mail, MapPin, MessageCircle, Send, XCircle } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { PageHero } from '../components/PageHero';
 import { Reveal, Stagger, StaggerItem } from '../components/motion';
@@ -8,7 +8,7 @@ import { sendContactMessage } from '../lib/email';
 
 const CARDS = [
   { icon: MapPin, t: 'Global Headquarters', lines: ['123 Cargo Avenue, Global Port District', 'New York, NY 10001, USA'] },
-  { icon: Phone, t: 'Phone Support', lines: [CONTACT.phone, CONTACT.hours] },
+  { icon: MessageCircle, t: 'Live Chat', lines: ['Chat with our team using the bubble', 'at the bottom right of any page'] },
   { icon: Mail, t: 'Email Us', lines: [CONTACT.email, 'Replies within 2 business hours'] },
   { icon: Clock, t: 'Working Hours', lines: ['Monday – Saturday: 8:00 AM – 8:00 PM', 'Sunday: Emergency dispatch only'] },
 ];

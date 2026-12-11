@@ -160,7 +160,7 @@ export const TESTIMONIALS = [
 ];
 
 export const PROCESS = [
-  { title: 'Request a Quote', text: 'Fill out our online form or call us. Share your cargo details and we will provide a competitive quote within 2 hours.' },
+  { title: 'Request a Quote', text: 'Fill out our online form or chat with us live. Share your cargo details and we will provide a competitive quote within 2 hours.' },
   { title: 'Book Your Shipment', text: 'Confirm your booking and we coordinate pickup or drop-off, documentation, and cargo preparation.' },
   { title: 'Track in Real-Time', text: 'Use your unique tracking ID to monitor every movement of your cargo with live map updates and notifications.' },
   { title: 'Delivered Safe', text: 'Your cargo arrives at its destination on time, in perfect condition. Confirm delivery and share your feedback.' },

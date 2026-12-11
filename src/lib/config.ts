@@ -22,8 +22,6 @@ export const ADMIN_PATH = adminPath.startsWith('/') ? adminPath : `/${adminPath}
 export const CONTACT = {
   address: '123 Cargo Avenue, Global Port District, New York, NY 10001, USA',
   addressShort: '123 Cargo Avenue, NY 10001',
-  phone: '+1 (585) 759-5652',
-  phoneHref: 'tel:+15857595652',
   email: ADMIN_EMAIL,
   hours: 'Mon – Sat: 8:00 AM – 8:00 PM',
 };
