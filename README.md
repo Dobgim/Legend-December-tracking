@@ -114,4 +114,4 @@ Old tracking IDs keep working, as do the map positions, invoices and payments.
 - `src/lib/db.ts`: frontend calls to the API
 - `src/lib/email.ts`: shipment and contact-form emails (Web3Forms)
 - `src/data/content.ts`: services, testimonials and other site copy
-- `index.html`: Tawk.to live chat snippet
+- `index.html`: Smartsupp live chat snippet

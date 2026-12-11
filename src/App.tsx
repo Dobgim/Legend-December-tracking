@@ -55,9 +55,7 @@ function TitleSync() {
 function ChatVisibility() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const api = window.Tawk_API;
-    if (pathname === ADMIN_PATH) api?.hideWidget?.();
-    else api?.showWidget?.();
+    window.smartsupp?.(pathname === ADMIN_PATH ? 'chat:hide' : 'chat:show');
   }, [pathname]);
   return null;
 }

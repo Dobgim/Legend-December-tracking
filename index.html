@@ -27,27 +27,35 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
 
-    <!-- Tawk.to live chat (loaded after the page so it never slows it down; hidden on the admin page) -->
+    <!-- Smartsupp live chat (loaded after the page so it never slows it down; hidden on the admin page) -->
     <script type="text/javascript">
-      var Tawk_API = Tawk_API || {},
-        Tawk_LoadStart = new Date();
+      var _smartsupp = _smartsupp || {};
+      _smartsupp.key = '0f9a5978db05cc08bebda5f5db07983880926e38';
       (function () {
         var adminPath = '%VITE_ADMIN_PATH%';
         if (adminPath.charAt(0) === '%' || !adminPath) adminPath = '/admin';
-        Tawk_API.onLoad = function () {
-          if (location.pathname === adminPath && Tawk_API.hideWidget) Tawk_API.hideWidget();
-        };
-        function load() {
-          var s1 = document.createElement('script'),
-            s0 = document.getElementsByTagName('script')[0];
-          s1.async = true;
-          s1.src = 'https://embed.tawk.to/6b14342e33d9923cf908f0a3/default';
-          s1.charset = 'UTF-8';
-          s1.setAttribute('crossorigin', '*');
-          s0.parentNode.insertBefore(s1, s0);
+        if (location.pathname === adminPath) _smartsupp.hideWidget = true;
+        function load(d) {
+          if (window.smartsupp) return;
+          var s,
+            c,
+            o = (window.smartsupp = function () {
+              o._.push(arguments);
+            });
+          o._ = [];
+          s = d.getElementsByTagName('script')[0];
+          c = d.createElement('script');
+          c.type = 'text/javascript';
+          c.charset = 'utf-8';
+          c.async = true;
+          c.src = 'https://www.smartsuppchat.com/loader.js?';
+          s.parentNode.insertBefore(c, s);
         }
-        if (document.readyState === 'complete') load();
-        else window.addEventListener('load', load);
+        if (document.readyState === 'complete') load(document);
+        else
+          window.addEventListener('load', function () {
+            load(document);
+          });
       })();
     </script>
   </body>

@@ -7,5 +7,5 @@ interface ImportMetaEnv {
 }
 
 interface Window {
-  Tawk_API?: { hideWidget?: () => void; showWidget?: () => void };
+  smartsupp?: (command: string, ...args: unknown[]) => void;
 }
