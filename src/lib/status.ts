@@ -1,7 +1,7 @@
 /** Stages shown on the tracking progress bar, in order. */
-export const PROGRESS_STEPS = ['PENDING', 'PICKED UP', 'IN TRANSIT', 'ON HOLD', 'OUT FOR DELIVERY', 'DELIVERED'] as const;
+export const PROGRESS_STEPS = ['PENDING', 'IN TRANSIT', 'ON HOLD', 'OUT FOR DELIVERY', 'DELIVERED', 'PICKED UP'] as const;
 
-/** Bar fill for each stage: the centre of its label, and 100% when delivered. */
+/** Bar fill for each stage: the centre of its label, and 100% at the last stage (picked up by the receiver). */
 export const STATUS_PCT: Record<string, number> = Object.fromEntries(
   PROGRESS_STEPS.map((st, i) => [st, i === PROGRESS_STEPS.length - 1 ? 100 : ((i + 0.5) / PROGRESS_STEPS.length) * 100]),
 );

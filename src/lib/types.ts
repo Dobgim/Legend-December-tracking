@@ -1,10 +1,10 @@
 export const STATUSES = [
   'PENDING',
-  'PICKED UP',
   'IN TRANSIT',
   'ON HOLD',
   'OUT FOR DELIVERY',
   'DELIVERED',
+  'PICKED UP',
 ] as const;
 
 export type ShipmentStatus = (typeof STATUSES)[number];

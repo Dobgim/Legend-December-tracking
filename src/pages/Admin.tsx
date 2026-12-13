@@ -319,7 +319,7 @@ function Dashboard({ toast, onLogout }: { toast: (k: ToastKind, m: string) => vo
   const stats = [
     { label: 'Total shipments', value: list.length, icon: Package, color: 'text-signal-400 bg-signal-500/10' },
     { label: 'In transit', value: list.filter((s) => s.status === 'IN TRANSIT').length, icon: Truck, color: 'text-sky-400 bg-sky-400/10' },
-    { label: 'Delivered', value: list.filter((s) => s.status === 'DELIVERED').length, icon: PackageCheck, color: 'text-green-400 bg-green-500/10' },
+    { label: 'Delivered', value: list.filter((s) => s.status === 'DELIVERED' || s.status === 'PICKED UP').length, icon: PackageCheck, color: 'text-green-400 bg-green-500/10' },
   ];
 
   const nav = (

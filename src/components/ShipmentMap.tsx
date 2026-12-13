@@ -98,7 +98,7 @@ export function ShipmentMap({ shipment }: { shipment: Shipment }) {
 
         const kmNow = () => {
           const s = latest.current;
-          if (s.status === 'DELIVERED') return routeKm;
+          if (s.status === 'DELIVERED' || s.status === 'PICKED UP') return routeKm;
           return Math.min(Math.max(coveredKm(movementOf(s)), 0), routeKm);
         };
 
@@ -176,7 +176,7 @@ export function ShipmentMap({ shipment }: { shipment: Shipment }) {
           <Stat
             icon={live.kmh ? Gauge : PauseCircle}
             label="Current speed"
-            value={live.kmh ? `${live.kmh} km/h` : status === 'ON HOLD' ? 'On hold — stopped' : status === 'DELIVERED' ? 'Arrived' : 'Not moving yet'}
+            value={live.kmh ? `${live.kmh} km/h` : status === 'ON HOLD' ? 'On hold — stopped' : status === 'DELIVERED' || status === 'PICKED UP' ? 'Arrived' : 'Not moving yet'}
           />
           <Stat icon={Navigation} label="Remaining" value={live.kmh ? `${fmtKm(left)} · about ${fmtHours(hoursLeft)}` : `${fmtKm(left)}`} />
         </div>

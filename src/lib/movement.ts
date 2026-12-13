@@ -9,7 +9,7 @@
 // - IN TRANSIT / OUT FOR DELIVERY: moving at the real-world speed of the mode.
 // - ON HOLD (and any other status): frozen exactly where it is.
 // - Back to IN TRANSIT: continues from that same point.
-// - DELIVERED: shown at the destination.
+// - DELIVERED / PICKED UP: shown at the destination.
 
 import type { Movement, Shipment } from './types';
 
