@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS shipments (
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE shipments ADD COLUMN IF NOT EXISTS hold_note TEXT NOT NULL DEFAULT '';
 CREATE UNIQUE INDEX IF NOT EXISTS shipments_id_lower_idx ON shipments (lower(id));
 CREATE INDEX IF NOT EXISTS shipments_created_at_idx ON shipments (created_at DESC);
 

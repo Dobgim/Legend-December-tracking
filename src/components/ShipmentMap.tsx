@@ -120,10 +120,64 @@ export function ShipmentMap({ shipment }: { shipment: Shipment }) {
           }).open(map, pkg),
         );
 
+        // Red "On hold" bubble above the package, shown only while ON HOLD with a note.
+        class HoldBubble extends maps.OverlayView {
+          div = document.createElement('div');
+          pos: google.maps.LatLngLiteral = start.p;
+          text = '';
+          constructor() {
+            super();
+            this.div.style.cssText = 'position:absolute;transform:translate(-50%,calc(-100% - 30px));pointer-events:none;z-index:2000;display:none';
+          }
+          onAdd() {
+            this.getPanes()?.floatPane.appendChild(this.div);
+          }
+          onRemove() {
+            this.div.remove();
+          }
+          draw() {
+            const pt = this.getProjection()?.fromLatLngToDivPixel(this.pos);
+            if (!pt) return;
+            this.div.style.left = `${pt.x}px`;
+            this.div.style.top = `${pt.y}px`;
+          }
+          update(pos: google.maps.LatLngLiteral, text: string) {
+            this.pos = pos;
+            if (text !== this.text) {
+              this.text = text;
+              this.div.replaceChildren();
+              if (text) {
+                const box = document.createElement('div');
+                box.style.cssText =
+                  'position:relative;max-width:260px;min-width:160px;background:#e53e2f;color:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 10px 25px rgba(0,0,0,.25);font-family:inherit';
+                const head = document.createElement('div');
+                head.style.cssText = 'display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;line-height:1.2';
+                head.innerHTML =
+                  '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><rect x="8.5" y="7" width="2.4" height="10" rx="1" fill="#e53e2f"/><rect x="13.1" y="7" width="2.4" height="10" rx="1" fill="#e53e2f"/></svg>';
+                head.append('On hold');
+                const body = document.createElement('div');
+                body.style.cssText = 'margin-top:4px;font-size:13px;line-height:1.35;word-wrap:break-word';
+                body.textContent = text;
+                const tail = document.createElement('div');
+                tail.style.cssText =
+                  'position:absolute;left:50%;bottom:-8px;width:16px;height:16px;background:#e53e2f;transform:translateX(-50%) rotate(45deg)';
+                box.append(head, body, tail);
+                this.div.append(box);
+              }
+            }
+            this.div.style.display = text ? 'block' : 'none';
+            this.draw();
+          }
+        }
+        const bubble = new HoldBubble();
+        bubble.setMap(map);
+
         const tick = () => {
           const km = kmNow();
           const { i, p } = posAt(km);
           pkg.setPosition(p);
+          const cur = latest.current;
+          bubble.update(p, cur.status === 'ON HOLD' ? (cur.holdNote ?? '').trim() : '');
           done.setPath([...path.slice(0, i + 1), p]);
           const s = latest.current;
           setLive({ covered: km, route: routeKm, kmh: isMovingStatus(s.status) && km < routeKm ? movementOf(s).kmh : 0 });

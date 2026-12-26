@@ -22,6 +22,7 @@ const TEXT_FIELDS = {
   deliveryTime: 'delivery_time',
   pieceType: 'piece_type',
   description: 'description',
+  holdNote: 'hold_note',
 };
 
 const MAX_TEXT = 2000;
@@ -75,6 +76,8 @@ export function toRow(input) {
   const row = { id };
   for (const [key, column] of Object.entries(TEXT_FIELDS)) row[column] = str(input[key]);
   row.status = row.status.toUpperCase() || 'PENDING';
+  // The hold note only applies while the shipment is on hold.
+  row.hold_note = row.status === 'ON HOLD' ? str(input.holdNote, 300) : '';
   row.invoice_total = Math.max(0, num(input.invoiceTotal));
   row.payments = JSON.stringify(cleanPayments(input.payments));
   row.events = JSON.stringify(cleanEvents(input.events));

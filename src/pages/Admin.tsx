@@ -845,6 +845,19 @@ function ShipmentForm({
               continues from that spot.
             </span>
           </label>
+          {s.status === 'ON HOLD' && (
+            <label className="block sm:col-span-2">
+              <span className="label !text-ink-300">On hold note (shown on the map)</span>
+              <input
+                value={s.holdNote ?? ''}
+                maxLength={300}
+                onChange={(e) => set('holdNote', e.target.value)}
+                placeholder="e.g. Awaiting customs clearance"
+                className="field-dark"
+              />
+              <span className="mt-1.5 block text-xs text-ink-400">Shows in a red bubble above the package. It is removed automatically when the status changes.</span>
+            </label>
+          )}
           {input('shipDate', 'Ship date *', { type: 'date', required: true })}
           {input('eta', 'Expected delivery date', { type: 'date' })}
           {input('deliveryTime', 'Expected delivery time', { type: 'time' })}

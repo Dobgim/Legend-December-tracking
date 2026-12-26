@@ -53,6 +53,8 @@ export interface Shipment {
   deliveryTime: string;
   pieceType: string;
   description: string;
+  /** Reason shown on the map while the shipment is ON HOLD. */
+  holdNote?: string;
   invoiceTotal: number;
   payments: InvoicePayment[];
   events: TrackingEvent[];
