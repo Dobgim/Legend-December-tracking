@@ -94,11 +94,13 @@ export function ShipmentMap({ shipment }: { shipment: Shipment }) {
       });
       leafletRef.current = map;
 
-      const tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19,
-      });
+      const tiles = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'Tiles &copy; Esri &mdash; Source: Esri, TomTom, Garmin, OpenStreetMap contributors',
+          maxZoom: 19,
+        },
+      );
       let fellBack = false;
       tiles.on('tileerror', () => {
         if (fellBack || cancelled || !leafletRef.current) return;
