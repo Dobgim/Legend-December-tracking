@@ -32,6 +32,8 @@ export function ShipmentMap({ shipment }: { shipment: Shipment }) {
     let timer: ReturnType<typeof setInterval> | undefined;
     let cancelled = false;
     const { origin, destination } = shipment;
+    setState('loading');
+    setLive(null);
 
     (async () => {
       try {

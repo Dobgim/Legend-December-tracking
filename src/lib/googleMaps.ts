@@ -1,6 +1,8 @@
 import { GOOGLE_MAPS_KEY } from './config';
 
 let loader: Promise<typeof google.maps> | null = null;
+const geocodeCache = new Map<string, [number, number]>();
+const CACHE_PREFIX = 'pcl_geo_v1:';
 
 /** Loads the Google Maps JS API once and resolves with `google.maps`. */
 export function loadGoogleMaps(): Promise<typeof google.maps> {
@@ -11,16 +13,25 @@ export function loadGoogleMaps(): Promise<typeof google.maps> {
       return;
     }
     const cb = '__pcfMapsReady';
+    const timeout = setTimeout(() => {
+      loader = null;
+      reject(new Error('Google Maps load timed out'));
+    }, 15000);
     (window as unknown as Record<string, () => void>)[cb] = () => {
+      clearTimeout(timeout);
       const g = window.google.maps;
       Promise.all([g.importLibrary('maps'), g.importLibrary('geocoding'), g.importLibrary('marker')])
         .then(() => resolve(window.google.maps))
-        .catch(reject);
+        .catch((err) => {
+          loader = null;
+          reject(err);
+        });
     };
     const s = document.createElement('script');
     s.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_KEY}&libraries=geometry&loading=async&callback=${cb}`;
     s.async = true;
     s.onerror = () => {
+      clearTimeout(timeout);
       loader = null;
       reject(new Error('Google Maps failed to load'));
     };
@@ -29,21 +40,147 @@ export function loadGoogleMaps(): Promise<typeof google.maps> {
   return loader;
 }
 
-export async function geocode(place: string): Promise<[number, number] | null> {
-  const maps = await loadGoogleMaps();
-  const geocoder = new maps.Geocoder();
+function readCache(key: string): [number, number] | null {
+  const mem = geocodeCache.get(key);
+  if (mem) return mem;
+  try {
+    const raw = sessionStorage.getItem(CACHE_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length === 2 && Number.isFinite(parsed[0]) && Number.isFinite(parsed[1])) {
+      const coords: [number, number] = [parsed[0], parsed[1]];
+      geocodeCache.set(key, coords);
+      return coords;
+    }
+  } catch {
+    // sessionStorage unavailable
+  }
+  return null;
+}
+
+function writeCache(key: string, coords: [number, number]) {
+  geocodeCache.set(key, coords);
+  try {
+    sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify(coords));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+function parseCoords(raw: string): [number, number] | null {
+  const m = raw.trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
+}
+
+function queryCandidates(place: string): string[] {
+  const clean = place.trim().replace(/\s+/g, ' ');
+  if (!clean) return [];
+  const out: string[] = [clean];
+  const parts = clean.split(',').map((p) => p.trim()).filter(Boolean);
+  if (parts.length >= 3) out.push(parts.slice(-3).join(', '));
+  if (parts.length >= 2) out.push(parts.slice(-2).join(', '));
+  if (parts.length >= 2) out.push(parts[parts.length - 1]);
+  return [...new Set(out)];
+}
+
+async function fetchJsonWithTimeout<T>(url: string, ms = 7000): Promise<T | null> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function googleGeocodeOnce(maps: typeof google.maps, address: string): Promise<[number, number] | null> {
   return new Promise((resolve) => {
-    const timeout = setTimeout(() => resolve(null), 20000);
-    geocoder.geocode({ address: place }, (results, status) => {
+    const geocoder = new maps.Geocoder();
+    const timeout = setTimeout(() => resolve(null), 6000);
+    geocoder.geocode({ address }, (results, status) => {
       clearTimeout(timeout);
       if (status === 'OK' && results && results[0]) {
         const loc = results[0].geometry.location;
         resolve([loc.lat(), loc.lng()]);
       } else {
+        console.warn(`Google Geocoder status for "${address}":`, status);
         resolve(null);
       }
     });
   });
+}
+
+async function nominatimGeocode(q: string): Promise<[number, number] | null> {
+  const data = await fetchJsonWithTimeout<Array<{ lat?: string; lon?: string }>>(
+    `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`,
+  );
+  const first = data?.[0];
+  if (!first?.lat || !first?.lon) return null;
+  const lat = Number(first.lat);
+  const lng = Number(first.lon);
+  return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null;
+}
+
+async function photonGeocode(q: string): Promise<[number, number] | null> {
+  const data = await fetchJsonWithTimeout<{ features?: Array<{ geometry?: { coordinates?: [number, number] } }> }>(
+    `https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(q)}`,
+  );
+  const coords = data?.features?.[0]?.geometry?.coordinates;
+  if (!coords || coords.length < 2) return null;
+  const lng = Number(coords[0]);
+  const lat = Number(coords[1]);
+  return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null;
+}
+
+/**
+ * Resolves a location name or address to [lat, lng].
+ * Tries Google Maps Geocoder first, then falls back to free OpenStreetMap
+ * Nominatim / Photon geocoders (and progressively simpler address parts) so
+ * shipments always display on the map even if Google Geocoder denies/misses it.
+ */
+export async function geocode(place: string): Promise<[number, number] | null> {
+  const direct = parseCoords(place);
+  if (direct) return direct;
+
+  const key = place.trim().toLowerCase();
+  if (!key) return null;
+  const cached = readCache(key);
+  if (cached) return cached;
+
+  const maps = await loadGoogleMaps();
+  const candidates = queryCandidates(place);
+
+  // 1. Try Google Geocoder first (full address, then simplified if needed).
+  for (const q of candidates) {
+    const res = await googleGeocodeOnce(maps, q);
+    if (res) {
+      writeCache(key, res);
+      return res;
+    }
+  }
+
+  // 2. Fall back to Nominatim & Photon so the map still renders for every location.
+  for (const q of candidates) {
+    const nom = await nominatimGeocode(q);
+    if (nom) {
+      writeCache(key, nom);
+      return nom;
+    }
+    const ph = await photonGeocode(q);
+    if (ph) {
+      writeCache(key, ph);
+      return ph;
+    }
+  }
+
+  return null;
 }
 
 /** Package marker drawn as an SVG box icon (no emoji). */
