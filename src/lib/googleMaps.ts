@@ -1,11 +1,43 @@
 import { GOOGLE_MAPS_KEY } from './config';
 
 let loader: Promise<typeof google.maps> | null = null;
+let authFailed = false;
+const authListeners = new Set<() => void>();
 const geocodeCache = new Map<string, [number, number]>();
 const CACHE_PREFIX = 'pcl_geo_v1:';
 
+export function hasGoogleMapsAuthFailed(): boolean {
+  return authFailed;
+}
+
+export function onGoogleMapsAuthFailure(cb: () => void): () => void {
+  authListeners.add(cb);
+  if (authFailed) cb();
+  return () => authListeners.delete(cb);
+}
+
+function triggerAuthFailure() {
+  if (authFailed) return;
+  authFailed = true;
+  console.warn('Google Maps authentication failed (check API key, billing, and HTTP referrer restrictions). Falling back to OpenStreetMap.');
+  authListeners.forEach((cb) => cb());
+}
+
+if (typeof window !== 'undefined') {
+  const prev = (window as unknown as Record<string, (() => void) | undefined>).gm_authFailure;
+  (window as unknown as Record<string, () => void>).gm_authFailure = () => {
+    if (typeof prev === 'function') prev();
+    triggerAuthFailure();
+  };
+}
+
 /** Loads the Google Maps JS API once and resolves with `google.maps`. */
 export function loadGoogleMaps(): Promise<typeof google.maps> {
+  if (authFailed) return Promise.reject(new Error('Google Maps auth failed'));
+  if (!GOOGLE_MAPS_KEY) {
+    triggerAuthFailure();
+    return Promise.reject(new Error('Google Maps API key missing'));
+  }
   if (loader) return loader;
   loader = new Promise((resolve, reject) => {
     if (typeof window !== 'undefined' && window.google?.maps) {
@@ -154,15 +186,22 @@ export async function geocode(place: string): Promise<[number, number] | null> {
   const cached = readCache(key);
   if (cached) return cached;
 
-  const maps = await loadGoogleMaps();
   const candidates = queryCandidates(place);
 
-  // 1. Try Google Geocoder first (full address, then simplified if needed).
-  for (const q of candidates) {
-    const res = await googleGeocodeOnce(maps, q);
-    if (res) {
-      writeCache(key, res);
-      return res;
+  // 1. Try Google Geocoder first when available (full address, then simplified if needed).
+  if (!authFailed && GOOGLE_MAPS_KEY) {
+    try {
+      const maps = await loadGoogleMaps();
+      for (const q of candidates) {
+        if (authFailed) break;
+        const res = await googleGeocodeOnce(maps, q);
+        if (res) {
+          writeCache(key, res);
+          return res;
+        }
+      }
+    } catch {
+      // Google Maps failed to load or authenticate — fall through to OpenStreetMap geocoders.
     }
   }
 
